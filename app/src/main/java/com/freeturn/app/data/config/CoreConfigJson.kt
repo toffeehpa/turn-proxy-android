@@ -34,7 +34,13 @@ data class CoreConfigJson(
     data class Sfu(val fps: Int, val batch: Int)
 
     @Serializable
-    data class Turn(val n: Int, val transport: String, val host: String, val port: String)
+    data class Turn(
+        val n: Int,
+        val transport: String,
+        val host: String,
+        val port: String,
+        val staggerMs: Int? = null
+    )
 
     @Serializable
     data class Proxy(val mode: String, val listen: String, val bond: Boolean? = null)
@@ -117,6 +123,7 @@ fun ClientConfig.toCoreJson(
     ownClientId: String = "",
     sfu: CoreConfigJson.Sfu? = null,
     relayByLink: Boolean = false,
+    allocStaggerMs: Int? = null,
 ): String {
     val dnsServers = coreDnsServers { carrierDns }
 
@@ -140,6 +147,7 @@ fun ClientConfig.toCoreJson(
                 transport = if (useUdp) CoreConfigJson.TRANSPORT_UDP else CoreConfigJson.TRANSPORT_TCP,
                 host = if (magicSwitch) magicTurn.trim() else "",
                 port = "",
+                staggerMs = allocStaggerMs,
             ),
             proxy = CoreConfigJson.Proxy(
                 mode = if (tcpMode) CoreConfigJson.PROXY_MODE_TCP else CoreConfigJson.PROXY_MODE_UDP,

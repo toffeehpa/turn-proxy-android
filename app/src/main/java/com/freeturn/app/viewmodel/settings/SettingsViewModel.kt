@@ -38,6 +38,7 @@ class SettingsViewModel(
     val hotspotProxyEnabled: StateFlow<Boolean> = prefs.hotspotProxyEnabledFlow.state(false)
     val sfuEnabled: StateFlow<Boolean> = prefs.sfuEnabledFlow.state(false)
     val relayByLink: StateFlow<Boolean> = prefs.relayByLinkFlow.state(false)
+    val allocStagger: StateFlow<Boolean> = prefs.allocStaggerFlow.state(false)
     val sfuLink: StateFlow<String> = prefs.sfuLinkFlow.state("")
     val sfuPreset: StateFlow<String> = prefs.sfuPresetFlow.state(SfuPreset.BALANCED)
     val suppressUpdatePrompt: StateFlow<Boolean> = prefs.suppressUpdatePromptFlow.state(false)
@@ -103,6 +104,10 @@ class SettingsViewModel(
 
     fun setRelayByLink(enabled: Boolean) {
         viewModelScope.launch { prefs.setRelayByLink(enabled) }
+    }
+
+    fun setAllocStagger(enabled: Boolean) {
+        viewModelScope.launch { prefs.setAllocStagger(enabled) }
     }
 
     fun setSfuLink(link: String) {

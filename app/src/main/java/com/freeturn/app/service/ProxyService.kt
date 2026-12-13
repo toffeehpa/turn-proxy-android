@@ -327,6 +327,7 @@ class ProxyService : VpnService() {
         ownClientId = prefs.ownClientId(),
         sfu = SfuPreset.toCore(prefs.sfuPresetFlow.first()),
         relayByLink = prefs.relayByLinkFlow.first(),
+        allocStaggerMs = ClientConfig.ALLOC_STAGGER_MS.takeIf { prefs.allocStaggerFlow.first() },
     )
 
     private fun onNetworkHandover() {
