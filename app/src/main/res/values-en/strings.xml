@@ -318,6 +318,7 @@
     <string name="notif_proxy_vpn_denied">VPN permission not granted - proxy not started</string>
     <string name="proxy_error_service">Could not start the service: %1$s</string>
     <string name="proxy_error_not_configured">Connection settings are not filled in</string>
+    <string name="proxy_error_sfu_room">The server bridge has not started a call yet - sync the server</string>
     <string name="proxy_error_config_rejected">The core rejected the configuration: %1$s</string>
     <string name="proxy_error_core_start">The core failed to start: %1$s</string>
     <string name="proxy_error_tunnel_config">Could not parse the WireGuard config: %1$s</string>
@@ -392,12 +393,11 @@
     <string name="relay_by_link_desc">Relay joins a call by link instead of starting its own as a guest. VK has closed anonymous call entry</string>
     <string name="alloc_stagger_title">Staggered stream start</string>
     <string name="alloc_stagger_desc">Streams connect one by one with random pauses of about 2 s instead of all at once. Full connection takes longer</string>
-    <string name="sfu_title">VK Calls SFU channel</string>
-    <string name="sfu_desc">Traffic rides a video track through the call SFU instead of TURN. The bridge is installed on the server during SSH setup</string>
-    <string name="sfu_link_label">Call link for SFU</string>
-    <string name="sfu_link_hint">Empty - the call link from the server settings</string>
+    <string name="sfu_title">SFU</string>
+    <string name="sfu_link_label">Manual call link for SFU</string>
+    <string name="sfu_link_hint">Empty - the call the server bridge started</string>
     <string name="sfu_link_error">Expected a link like https://vk.ru/call/join/…</string>
-    <string name="sfu_apply_note">Applies from the next connection, to every server</string>
+    <string name="sfu_apply_note">For testing: replaces the bridge call for every server from the next connection</string>
     <string name="sfu_preset_title">Frames per second</string>
     <string name="nerd_mode">Debug mode</string>
     <string name="nerd_mode_desc">Shows debug info: core state, server journal and verbose logs</string>

@@ -54,7 +54,6 @@ class AppPreferences(context: Context) {
         val BATTERY_PROMPT_SHOWN = booleanPreferencesKey("battery_prompt_shown")
         val RESTART_SERVER_ON_SWITCH = booleanPreferencesKey("restart_server_on_switch")
         val HOTSPOT_PROXY = booleanPreferencesKey("hotspot_proxy")
-        val SFU_ENABLED = booleanPreferencesKey("exp_sfu_enabled")
         val RELAY_BY_LINK = booleanPreferencesKey("exp_relay_by_link")
         val ALLOC_STAGGER = booleanPreferencesKey("exp_alloc_stagger")
         val SFU_LINK = stringPreferencesKey("exp_sfu_link")
@@ -172,8 +171,6 @@ class AppPreferences(context: Context) {
     // сервера уходят напрямую, и клиенты хотспота получили бы канал мимо туннеля.
     val hotspotProxyEnabledFlow: Flow<Boolean> = prefFlow { prefs -> prefs[HOTSPOT_PROXY] ?: false }
 
-    // Experimental: SFU-канал поверх звонка вместо TURN, глобально для всех серверов.
-    val sfuEnabledFlow: Flow<Boolean> = prefFlow { prefs -> prefs[SFU_ENABLED] ?: false }
     val relayByLinkFlow: Flow<Boolean> = prefFlow { prefs -> prefs[RELAY_BY_LINK] ?: false }
     val allocStaggerFlow: Flow<Boolean> = prefFlow { prefs -> prefs[ALLOC_STAGGER] ?: false }
     val sfuLinkFlow: Flow<String> = prefFlow { prefs -> prefs[SFU_LINK] ?: "" }
@@ -353,10 +350,6 @@ class AppPreferences(context: Context) {
 
     suspend fun setHotspotProxyEnabled(enabled: Boolean) {
         context.dataStore.edit { it[HOTSPOT_PROXY] = enabled }
-    }
-
-    suspend fun setSfuEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[SFU_ENABLED] = enabled }
     }
 
     suspend fun setRelayByLink(enabled: Boolean) {

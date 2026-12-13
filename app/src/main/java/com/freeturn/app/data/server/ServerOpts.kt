@@ -22,7 +22,9 @@ data class ServerOpts(
     val method: String = ServerMethod.DOCKER,
     val backend: String = ServerBackend.NEW,
     val wgPort: Int = ServerBackend.DEFAULT_WG_PORT,
-    val wgNet: String = ServerBackend.DEFAULT_WG_NET
+    val wgNet: String = ServerBackend.DEFAULT_WG_NET,
+    /** Ссылка звонка, который начал SFU-мост; пусто - моста нет. Выдаёт сервер в ответе apply. */
+    val sfuRoom: String = ""
 ) {
     /** Обфускация включена, когда выбран реальный профиль. */
     val obfEnabled: Boolean get() = obfProfile != ObfProfile.NONE

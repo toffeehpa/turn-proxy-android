@@ -2,6 +2,7 @@ package com.freeturn.app.domain.server
 
 import com.freeturn.app.data.config.KcpProfile
 import com.freeturn.app.data.config.ObfProfile
+import com.freeturn.app.data.config.Provider
 import com.freeturn.app.data.config.ProxyMode
 import com.freeturn.app.data.server.Server
 import com.freeturn.app.data.server.ServerBackend
@@ -61,7 +62,7 @@ data class ApplyOptions(
     val obfProfile: String = ObfProfile.NONE,
     /** Пусто при включённой обфускации - ключ сгенерирует сервер и вернёт в ответе. */
     val obfKey: String = "",
-    /** Ссылка звонка для SFU-моста; пусто - мост снимается. */
+    /** Ссылка звонка SFU-моста, [SFU_ROOM_NEW] - мост начнёт звонок сам; пусто - мост снимается. */
     val sfuRoom: String = ""
 ) {
     fun toArgv(): List<String> = buildList {
@@ -83,10 +84,7 @@ data class ApplyOptions(
     }
 }
 
-private val vkCallLink = Regex("""^https://(m\.)?vk\.(ru|com)/call/join/[A-Za-z0-9_-]+/?$""")
-
-/** Мосту - только ссылка, которую пропустит install.sh: кривая сорвала бы весь apply. */
-fun sfuRoomOf(callLink: String): String = callLink.trim().takeIf { vkCallLink.matches(it) }.orEmpty()
+const val SFU_ROOM_NEW = "new"
 
 /** KCP_ARGS на сервере перезаписываются целиком: шлём весь профиль, не только отличия. */
 private fun kcpArgs(p: KcpProfile): List<String> = listOf(
@@ -111,7 +109,8 @@ fun Server.applyOptions(): ApplyOptions = ApplyOptions(
     kcp = opts.kcp,
     obfProfile = opts.obfProfile,
     obfKey = opts.obfKey,
-    sfuRoom = sfuRoomOf(client.callLink)
+    // Гость Teams входит только в звонок Teams: его начинает мост, ссылка приходит в ответе.
+    sfuRoom = if (client.provider == Provider.SFU) opts.sfuRoom.ifBlank { SFU_ROOM_NEW } else opts.sfuRoom
 )
 
 private const val DEFAULT_LISTEN_PORT = 56000
@@ -121,11 +120,12 @@ data class ApplyResult(
     val ownerClientId: String,
     /** Клиентский WG-конфиг хозяина; пусто при чужом VPN. */
     val ownerConf: String,
-    val obfKey: String
+    val obfKey: String,
+    val sfuRoom: String = ""
 )
 
 /** Client ID хозяина и ключ после apply - иначе клиент не пройдёт allowlist или OBF. */
 fun Server.withApplied(r: ApplyResult): Server = copy(
     client = client.copy(clientId = r.ownerClientId.ifBlank { client.clientId }),
-    opts = opts.copy(obfKey = r.obfKey)
+    opts = opts.copy(obfKey = r.obfKey, sfuRoom = r.sfuRoom)
 )

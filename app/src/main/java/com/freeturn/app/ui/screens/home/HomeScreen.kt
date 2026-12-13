@@ -160,8 +160,8 @@ fun HomeScreen(
                     ConnectionHero(
                         status = status,
                         uptimeText = uptimeText,
-                        // direct - всегда один поток, счётчик ничего не сообщает.
-                        showStreams = clientConfig.provider != Provider.DIRECT,
+                        // direct и sfu - всегда один поток, счётчик ничего не сообщает.
+                        showStreams = clientConfig.provider != Provider.DIRECT && clientConfig.provider != Provider.SFU,
                         decorEnabled = seasonalDecor,
                         onToggle = {
                             // Любая непокоящаяся фаза (включая капчу и старт) - остановка.

@@ -91,6 +91,7 @@ internal object ServerJson {
             put("backend", p.opts.backend)
             put("wgPort", p.opts.wgPort)
             put("wgNet", p.opts.wgNet)
+            put("sfuRoom", p.opts.sfuRoom)
         })
     }
 
@@ -164,7 +165,8 @@ internal object ServerJson {
                     if (it in ServerBackend.VALUES) it else ServerBackend.NEW
                 },
                 wgPort = optsO.optInt("wgPort", ServerBackend.DEFAULT_WG_PORT),
-                wgNet = optsO.optString("wgNet").ifBlank { ServerBackend.DEFAULT_WG_NET }
+                wgNet = optsO.optString("wgNet").ifBlank { ServerBackend.DEFAULT_WG_NET },
+                sfuRoom = optsO.optString("sfuRoom")
             )
         )
     }

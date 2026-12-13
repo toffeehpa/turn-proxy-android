@@ -225,6 +225,7 @@
     <string name="obf_rtpopus3" translatable="false">rtpopus3</string>
     <string name="provider_relay" translatable="false">Relay</string>
     <string name="provider_direct" translatable="false">Direct</string>
+    <string name="provider_sfu" translatable="false">SFU</string>
     <string name="provider_locked">Остановите подключение, чтобы сменить способ или ссылку</string>
     <string name="obf_key_empty_hint">Пусто - ключ сгенерируется при применении</string>
     <string name="obf_key_invalid_hint">Неверный формат - нужны 64 hex-символа</string>
@@ -346,6 +347,7 @@
     <string name="notif_proxy_vpn_denied">Разрешение VPN не выдано - прокси не запущен</string>
     <string name="proxy_error_service">Не удалось запустить сервис: %1$s</string>
     <string name="proxy_error_not_configured">Не заполнены настройки подключения</string>
+    <string name="proxy_error_sfu_room">Мост на сервере ещё не начал звонок - синхронизируйте сервер</string>
     <string name="proxy_error_config_rejected">Ядро отклонило конфигурацию: %1$s</string>
     <string name="proxy_error_core_start">Ядро не запустилось: %1$s</string>
     <string name="proxy_error_tunnel_config">Не удалось разобрать конфиг WireGuard: %1$s</string>
@@ -421,12 +423,11 @@
     <string name="relay_by_link_desc">Relay заходит в звонок по ссылке, а не начинает свой гостем. Анонимный вход в звонки VK закрыт</string>
     <string name="alloc_stagger_title">Разнесённый старт потоков</string>
     <string name="alloc_stagger_desc">Потоки подключаются по одному со случайными паузами около 2 с, а не залпом. Полное подключение дольше</string>
-    <string name="sfu_title">SFU-канал VK Calls</string>
-    <string name="sfu_desc">Трафик идёт видеотреком через SFU звонка, а не через TURN. Мост на сервер ставится при настройке по SSH</string>
-    <string name="sfu_link_label">Ссылка на звонок для SFU</string>
-    <string name="sfu_link_hint">Пусто - ссылка звонка из настроек сервера</string>
+    <string name="sfu_title">SFU</string>
+    <string name="sfu_link_label">Ссылка на звонок для SFU вручную</string>
+    <string name="sfu_link_hint">Пусто - звонок, который начал мост на сервере</string>
     <string name="sfu_link_error">Нужна ссылка вида https://vk.ru/call/join/…</string>
-    <string name="sfu_apply_note">Применяется со следующего подключения ко всем серверам</string>
+    <string name="sfu_apply_note">Для проверок: заменяет звонок моста у всех серверов со следующего подключения</string>
     <string name="sfu_preset_title">Кадров в секунду</string>
     <string name="nerd_mode">Режим отладки</string>
     <string name="nerd_mode_desc">Открывает отладочную информацию: состояние ядра, журнал сервера и подробные логи</string>

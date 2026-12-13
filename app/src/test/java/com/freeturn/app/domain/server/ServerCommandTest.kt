@@ -1,7 +1,9 @@
 package com.freeturn.app.domain.server
 
+import com.freeturn.app.data.config.ClientConfig
 import com.freeturn.app.data.config.KcpProfile
 import com.freeturn.app.data.config.ObfProfile
+import com.freeturn.app.data.config.Provider
 import com.freeturn.app.data.config.ProxyMode
 import com.freeturn.app.data.server.Server
 import com.freeturn.app.data.server.ServerBackend
@@ -64,20 +66,16 @@ class ServerCommandTest {
     }
 
     @Test
-    fun `apply sends sfu room only for a valid call link`() {
-        val link = "https://vk.ru/call/join/abc_DEF-123"
-        assertEquals(link, sfuRoomOf(" $link "))
-        assertEquals("", sfuRoomOf("vk.ru/call/join/abc"))
-        assertEquals("", sfuRoomOf("https://evil.example/call/join/abc"))
-        val argv = ApplyOptions(
-            method = ServerMethod.SYSTEMD,
-            backend = ServerBackend.NEW,
-            listenPort = 56000,
-            sfuRoom = sfuRoomOf(link)
-        ).toArgv()
-        assertTrue("--sfu-room=$link" in argv)
+    fun `apply asks the bridge for a call only for sfu`() {
+        val room = "https://vk.ru/call/join/42abc_DEF-123"
+        val sfu = Server(name = "s", client = ClientConfig(provider = Provider.SFU))
+        assertTrue("--sfu-room=$SFU_ROOM_NEW" in ServerCommand.Apply(sfu.applyOptions()).toArgv())
+        val started = sfu.copy(opts = ServerOpts(sfuRoom = room))
+        assertTrue("--sfu-room=$room" in ServerCommand.Apply(started.applyOptions()).toArgv())
         // Пустая ссылка снимает мост, поэтому ключ шлётся всегда.
-        assertTrue("--sfu-room=" in ApplyOptions(method = ServerMethod.SYSTEMD, backend = ServerBackend.NEW, listenPort = 56000).toArgv())
+        val relay = Server(name = "r")
+        assertTrue("--sfu-room=" in ServerCommand.Apply(relay.applyOptions()).toArgv())
+        assertEquals(room, started.withApplied(ApplyResult("id", "", "", room)).opts.sfuRoom)
     }
 
     @Test

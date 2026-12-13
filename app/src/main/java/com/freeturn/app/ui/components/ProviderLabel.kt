@@ -10,11 +10,13 @@ import com.freeturn.app.data.config.Provider
 fun providerLabel(value: String): String = when (value) {
     Provider.RELAY -> stringResource(R.string.provider_relay)
     Provider.DIRECT -> stringResource(R.string.provider_direct)
+    Provider.SFU -> stringResource(R.string.provider_sfu)
     else -> value
 }
 
 @DrawableRes
 fun providerIcon(value: String): Int = when (value) {
     Provider.RELAY -> R.drawable.conversion_path_24px
+    Provider.SFU -> R.drawable.videocam_24px
     else -> R.drawable.bolt_24px
 }

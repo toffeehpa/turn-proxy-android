@@ -37,6 +37,7 @@ import com.freeturn.app.ui.components.ChoiceOption
 import com.freeturn.app.ui.components.ConnectedChoiceRow
 import com.freeturn.app.ui.components.LabeledTextField
 import com.freeturn.app.ui.components.SettingsBackButton
+import com.freeturn.app.ui.components.SectionLabel
 import com.freeturn.app.ui.components.SettingsCard
 import com.freeturn.app.ui.components.SettingsContentMaxWidth
 import com.freeturn.app.ui.components.SettingsSwitchRow
@@ -45,16 +46,12 @@ import com.freeturn.app.viewmodel.settings.SettingsViewModel
 
 private val vkCallLink = Regex("""^https://(m\.)?vk\.(ru|com)/call/join/[A-Za-z0-9_-]+/?$""")
 
-/**
- * "Экспериментальные функции": всё, что ещё не доросло до обычных настроек. Пока тут
- * только SFU-канал - он перекрывает провайдер любого сервера, пока включён.
- */
+/** "Экспериментальные функции": всё, что ещё не доросло до обычных настроек. */
 @Composable
 fun ExperimentalScreen(
     settingsViewModel: SettingsViewModel,
     onBack: () -> Unit
 ) {
-    val sfuEnabled by settingsViewModel.sfuEnabled.collectAsStateWithLifecycle()
     val relayByLink by settingsViewModel.relayByLink.collectAsStateWithLifecycle()
     val allocStagger by settingsViewModel.allocStagger.collectAsStateWithLifecycle()
     val sfuLink by settingsViewModel.sfuLink.collectAsStateWithLifecycle()
@@ -110,56 +107,45 @@ fun ExperimentalScreen(
                     )
                 }
 
+                SectionLabel(stringResource(R.string.sfu_title))
+                LabeledTextField(
+                    value = link,
+                    onValueChange = {
+                        draft = it
+                        settingsViewModel.setSfuLink(it.trim())
+                    },
+                    labelRes = R.string.sfu_link_label,
+                    placeholderRes = R.string.sfu_link_hint,
+                    supportingRes = R.string.sfu_apply_note,
+                    errorRes = R.string.sfu_link_error,
+                    isError = linkBad,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                )
                 SettingsCard {
-                    SettingsSwitchRow(
-                        title = stringResource(R.string.sfu_title),
-                        subtitle = stringResource(R.string.sfu_desc),
-                        iconRes = R.drawable.videocam_24px,
-                        checked = sfuEnabled,
-                        onCheckedChange = { settingsViewModel.setSfuEnabled(it) }
-                    )
-                }
-
-                if (sfuEnabled) {
-                    LabeledTextField(
-                        value = link,
-                        onValueChange = {
-                            draft = it
-                            settingsViewModel.setSfuLink(it.trim())
-                        },
-                        labelRes = R.string.sfu_link_label,
-                        placeholderRes = R.string.sfu_link_hint,
-                        supportingRes = R.string.sfu_apply_note,
-                        errorRes = R.string.sfu_link_error,
-                        isError = linkBad,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
-                    )
-                    SettingsCard {
-                        Column(
-                            modifier = Modifier.padding(Spacing.lg),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.sfu_preset_title),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            ConnectedChoiceRow(
-                                options = listOf(
-                                    ChoiceOption(SfuPreset.SAVER, "60 fps"),
-                                    ChoiceOption(SfuPreset.BALANCED, "120 fps"),
-                                    ChoiceOption(SfuPreset.LATENCY, "240 fps")
-                                ),
-                                selected = sfuPreset,
-                                onSelect = { settingsViewModel.setSfuPreset(it) }
-                            )
-                        }
+                    Column(
+                        modifier = Modifier.padding(Spacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sfu_preset_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        ConnectedChoiceRow(
+                            options = listOf(
+                                ChoiceOption(SfuPreset.SAVER, "60 fps"),
+                                ChoiceOption(SfuPreset.BALANCED, "120 fps"),
+                                ChoiceOption(SfuPreset.LATENCY, "240 fps")
+                            ),
+                            selected = sfuPreset,
+                            onSelect = { settingsViewModel.setSfuPreset(it) }
+                        )
                     }
-                    Text(
-                        text = stringResource(R.string.settings_experimental_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
+                Text(
+                    text = stringResource(R.string.settings_experimental_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

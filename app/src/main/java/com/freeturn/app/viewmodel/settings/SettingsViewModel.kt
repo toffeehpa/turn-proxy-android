@@ -36,7 +36,6 @@ class SettingsViewModel(
     val autoConnect: StateFlow<Boolean> = prefs.autoConnectFlow.state(false)
     val restartServerOnSwitch: StateFlow<Boolean> = prefs.restartServerOnSwitchFlow.state(false)
     val hotspotProxyEnabled: StateFlow<Boolean> = prefs.hotspotProxyEnabledFlow.state(false)
-    val sfuEnabled: StateFlow<Boolean> = prefs.sfuEnabledFlow.state(false)
     val relayByLink: StateFlow<Boolean> = prefs.relayByLinkFlow.state(false)
     val allocStagger: StateFlow<Boolean> = prefs.allocStaggerFlow.state(false)
     val sfuLink: StateFlow<String> = prefs.sfuLinkFlow.state("")
@@ -96,10 +95,6 @@ class SettingsViewModel(
     // Применяется со следующего запуска: слушающий порт поднимается вместе с сессией.
     fun setHotspotProxyEnabled(enabled: Boolean) {
         viewModelScope.launch { prefs.setHotspotProxyEnabled(enabled) }
-    }
-
-    fun setSfuEnabled(enabled: Boolean) {
-        viewModelScope.launch { prefs.setSfuEnabled(enabled) }
     }
 
     fun setRelayByLink(enabled: Boolean) {

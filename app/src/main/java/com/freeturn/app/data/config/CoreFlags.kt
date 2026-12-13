@@ -26,11 +26,11 @@ object Provider {
     const val RELAY = "vk"
     /** Без реле: DTLS+OBF прямо на peer; не спасает, если IP VPS недоступен. */
     const val DIRECT = "direct"
-    /** Experimental: видеотрек через SFU звонка. В профиль сервера не пишется, только оверрайд. */
+    /** Видеотрек через SFU звонка, который начал мост на сервере; TURN не нужен. */
     const val SFU = "sfu"
     /** Wire-значение Relay без ссылки: ядро само начинает звонок гостем VK Teams. */
     const val TEAMS = "vkteams"
-    val VALUES = listOf(RELAY, DIRECT)
+    val VALUES = listOf(RELAY, DIRECT, SFU)
 }
 
 /**

@@ -193,12 +193,11 @@ class ProxyService : VpnService() {
     private suspend fun startSession(session: Long, fresh: Boolean) {
         // Один снимок профиля: раздельные чтения смешали бы peer одного сервера с obf другого.
         val server = prefs.activeServerFlow.first()
-        // Пустое поле - ссылка сервера: на ней же сидит мост, поставленный по SSH.
-        val sfuLink = prefs.sfuLinkFlow.first().trim().ifEmpty { server?.client?.callLink?.trim().orEmpty() }
-        val cfg = (server?.client ?: ClientConfig()).let {
-            if (prefs.sfuEnabledFlow.first() && sfuLink.isNotEmpty()) it.copy(provider = Provider.SFU, callLink = sfuLink) else it
-        }
         val opts = server?.opts ?: ServerOpts()
+        // SFU идёт в звонок моста; ручная ссылка из экспериментальных - для проверок.
+        val cfg = (server?.client ?: ClientConfig()).let {
+            if (it.provider == Provider.SFU) it.copy(callLink = prefs.sfuLinkFlow.first().trim().ifEmpty { opts.sfuRoom }) else it
+        }
         if (!isCurrent(session)) return
         // Лог рестарта не чистим: строка "Процесс запущен" от App - единственный след того,
         // что процесс убивали, и после clearScreen от неё ничего бы не осталось.
@@ -209,6 +208,10 @@ class ProxyService : VpnService() {
         val byLink = cfg.provider == Provider.RELAY && prefs.relayByLinkFlow.first()
         if (cfg.serverAddress.isBlank() || (byLink && cfg.callLink.isBlank())) {
             fail(getString(R.string.proxy_error_not_configured))
+            return
+        }
+        if (cfg.provider == Provider.SFU && cfg.callLink.isBlank()) {
+            fail(getString(R.string.proxy_error_sfu_room))
             return
         }
 
