@@ -336,7 +336,11 @@ private fun StatusLabel(status: ProxyStatus, reducedMotion: Boolean) {
             if (status.tunnelUp) R.string.tunnel_active else R.string.proxy_active
         )
         ProxyPhase.Starting, ProxyPhase.Connecting -> stringResource(R.string.proxy_connecting)
-        ProxyPhase.Error -> status.error.ifBlank { stringResource(R.string.notif_proxy_connect_error) }
+        ProxyPhase.Error -> when {
+            // Ядро останавливается, когда VK отказал всем аккаунтам: куки протухли или был выход.
+            "VK_ACCOUNTS_RELOGIN" in status.error -> stringResource(R.string.vk_accounts_relogin)
+            else -> status.error.ifBlank { stringResource(R.string.notif_proxy_connect_error) }
+        }
         ProxyPhase.Captcha -> stringResource(R.string.proxy_captcha_required)
         ProxyPhase.Idle -> stringResource(R.string.proxy_press_to_start)
     }

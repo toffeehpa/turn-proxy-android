@@ -68,6 +68,9 @@ import com.freeturn.app.ui.theme.LocalReducedMotion
 import com.freeturn.app.ui.util.HapticUtil
 import com.freeturn.app.data.config.Provider
 import com.freeturn.app.data.server.ServersSnapshot
+import com.freeturn.app.data.vk.VkAccount
+import com.freeturn.app.ui.screens.vk.rememberVkAvatar
+import com.freeturn.app.ui.screens.vk.vkAccountName
 import com.freeturn.app.ui.components.ServerRow
 import com.freeturn.app.ui.components.settingsItemShape
 import com.freeturn.app.ui.util.pasteFromClipboard
@@ -82,6 +85,9 @@ internal fun ServersSheetContent(
     // Прокси запущен - провайдер и ссылку не меняем (иначе реконнект).
     providerLocked: Boolean = false,
     relayByLink: Boolean = false,
+    vkAccounts: List<VkAccount> = emptyList(),
+    vkAccountId: String = "",
+    onOpenVkAccounts: () -> Unit = {},
     onApplyServer: (String) -> Unit = {},
     onOpenServerSettings: (String) -> Unit = {},
     onSaveCallLink: (String) -> Unit = {},
@@ -187,6 +193,21 @@ internal fun ServersSheetContent(
                 )
             }
         }
+
+        // Вход Relay закреплён под списком серверов: гость, пока не выбран аккаунт.
+        Box(modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm, bottom = Spacing.md)) {
+            ServerRow(
+                name = vkAccountName(vkAccounts, vkAccountId),
+                subtitle = null,
+                isActive = false,
+                shape = settingsItemShape(0, 1),
+                inactiveContainer = MaterialTheme.colorScheme.surfaceContainerHigh,
+                iconRes = R.drawable.person_24px,
+                image = rememberVkAvatar(vkAccounts.firstOrNull { it.id == vkAccountId }),
+                trailingIconRes = R.drawable.chevron_right_24px,
+                onClick = onOpenVkAccounts
+            )
+        }
     }
 
     if (showCallLinkDialog) {
@@ -198,7 +219,10 @@ internal fun ServersSheetContent(
     }
 }
 
-/** Провайдер активного сервера и ссылка звонка под ним (только relay). */
+/**
+ * Путь трафика активного сервера и ссылка звонка под ним (только Relay). Канал
+ * Relay (TURN или SFU) выбирается в настройках подключения: меняют его редко.
+ */
 @Composable
 private fun ProviderPicker(
     current: String,
@@ -211,11 +235,19 @@ private fun ProviderPicker(
     modifier: Modifier = Modifier
 ) {
     val reducedMotion = LocalReducedMotion.current
+    val relay = current != Provider.DIRECT
+    val enter = if (reducedMotion) EnterTransition.None
+        else expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+            fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec())
+    val exit = if (reducedMotion) ExitTransition.None
+        else shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) +
+            fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         ConnectedChoiceRow(
-            options = Provider.VALUES.map { ChoiceOption(it, providerLabel(it), providerIcon(it)) },
-            selected = current,
-            onSelect = onProvider,
+            options = listOf(Provider.RELAY, Provider.DIRECT).map { ChoiceOption(it, providerLabel(it), providerIcon(it)) },
+            selected = if (relay) Provider.RELAY else Provider.DIRECT,
+            // SFU - тоже Relay: повторный выбор Relay канал не сбрасывает.
+            onSelect = { if (it != Provider.RELAY || !relay) onProvider(it) },
             enabled = editable
         )
         if (showLockHint) {
@@ -227,15 +259,7 @@ private fun ProviderPicker(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        AnimatedVisibility(
-            visible = current == Provider.RELAY && relayByLink,
-            enter = if (reducedMotion) EnterTransition.None
-                else expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit = if (reducedMotion) ExitTransition.None
-                else shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) +
-                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
-        ) {
+        AnimatedVisibility(visible = relay && relayByLink, enter = enter, exit = exit) {
             Surface(
                 shape = settingsItemShape(0, 1),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh

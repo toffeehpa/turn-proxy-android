@@ -98,7 +98,10 @@ private fun kcpArgs(p: KcpProfile): List<String> = listOf(
     "--kcp-acknodelay=${p.ackNoDelay}"
 )
 
-fun Server.applyOptions(): ApplyOptions = ApplyOptions(
+/** Звонок, через который идут TURN и SFU: ссылка Relay в режиме по ссылке, иначе звонок моста. */
+fun Server.relayCall(byLink: Boolean): String = if (byLink) client.callLink.trim() else opts.sfuRoom
+
+fun Server.applyOptions(byLink: Boolean = false): ApplyOptions = ApplyOptions(
     method = opts.method,
     backend = opts.backend,
     listenPort = proxyListen.substringAfterLast(':').toIntOrNull() ?: DEFAULT_LISTEN_PORT,
@@ -110,7 +113,7 @@ fun Server.applyOptions(): ApplyOptions = ApplyOptions(
     obfProfile = opts.obfProfile,
     obfKey = opts.obfKey,
     // Гость Teams входит только в звонок Teams: его начинает мост, ссылка приходит в ответе.
-    sfuRoom = if (client.provider == Provider.SFU) opts.sfuRoom.ifBlank { SFU_ROOM_NEW } else opts.sfuRoom
+    sfuRoom = if (client.provider == Provider.SFU) relayCall(byLink).ifBlank { SFU_ROOM_NEW } else opts.sfuRoom
 )
 
 private const val DEFAULT_LISTEN_PORT = 56000

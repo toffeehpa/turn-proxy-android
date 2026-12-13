@@ -97,7 +97,7 @@ class ProxyOrchestrator(
             sshRepository.logNote("рестарт сервера пропущен: $reason")
             return
         }
-        val applied = sshRepository.applyServer(server.applyOptions()) ?: return
+        val applied = sshRepository.applyServer(server.applyOptions(prefs.relayByLinkFlow.first())) ?: return
         saveApplied(server.withApplied(applied))
     }
 

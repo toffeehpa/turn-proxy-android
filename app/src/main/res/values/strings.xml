@@ -226,6 +226,9 @@
     <string name="provider_relay" translatable="false">Relay</string>
     <string name="provider_direct" translatable="false">Direct</string>
     <string name="provider_sfu" translatable="false">SFU</string>
+    <string name="channel_turn" translatable="false">TURN</string>
+    <string name="relay_channel">Канал</string>
+    <string name="relay_channel_desc">TURN - основной, SFU - запасной через видео звонка</string>
     <string name="provider_locked">Остановите подключение, чтобы сменить способ или ссылку</string>
     <string name="obf_key_empty_hint">Пусто - ключ сгенерируется при применении</string>
     <string name="obf_key_invalid_hint">Неверный формат - нужны 64 hex-символа</string>
@@ -420,14 +423,21 @@
     <string name="settings_experimental">Экспериментальные функции</string>
     <string name="settings_experimental_desc">Новое и непроверенное, может не работать</string>
     <string name="relay_by_link_title">Relay по ссылке на звонок</string>
-    <string name="relay_by_link_desc">Relay заходит в звонок по ссылке, а не начинает свой гостем. Анонимный вход в звонки VK закрыт</string>
+    <string name="relay_by_link_desc">Входить в звонок VK Teams по ссылке вместо своего</string>
     <string name="alloc_stagger_title">Разнесённый старт потоков</string>
-    <string name="alloc_stagger_desc">Потоки подключаются по одному со случайными паузами около 2 с, а не залпом. Полное подключение дольше</string>
+    <string name="alloc_stagger_desc">Подключать потоки по одному, а не все сразу</string>
+    <string name="vk_accounts_title">Аккаунты VK</string>
+    <string name="vk_account_guest">Гость</string>
+    <string name="vk_account_item">Аккаунт %d</string>
+    <string name="vk_account_added">Добавлен %s</string>
+    <string name="vk_account_add">Добавить аккаунт VK</string>
+    <string name="vk_account_remove_title">Удалить аккаунт?</string>
+    <string name="vk_account_remove_text">Приложение забудет сессию. Выйти из аккаунта на стороне VK можно в настройках VK</string>
+    <string name="vk_account_remove">Удалить</string>
+    <string name="vk_login_title">Вход в VK</string>
+    <string name="vk_login_subtitle">Пароль вводится на странице VK, приложение сохраняет только сессию</string>
+    <string name="vk_accounts_relogin">VK не принял аккаунты - войдите заново</string>
     <string name="sfu_title">SFU</string>
-    <string name="sfu_link_label">Ссылка на звонок для SFU вручную</string>
-    <string name="sfu_link_hint">Пусто - звонок, который начал мост на сервере</string>
-    <string name="sfu_link_error">Нужна ссылка вида https://vk.ru/call/join/…</string>
-    <string name="sfu_apply_note">Для проверок: заменяет звонок моста у всех серверов со следующего подключения</string>
     <string name="sfu_preset_title">Кадров в секунду</string>
     <string name="nerd_mode">Режим отладки</string>
     <string name="nerd_mode_desc">Открывает отладочную информацию: состояние ядра, журнал сервера и подробные логи</string>

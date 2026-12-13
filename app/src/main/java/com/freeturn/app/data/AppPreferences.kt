@@ -16,6 +16,10 @@ import com.freeturn.app.data.server.Server
 import com.freeturn.app.data.server.ServerJson
 import com.freeturn.app.data.server.ServerOpts
 import com.freeturn.app.data.server.ServersSnapshot
+import com.freeturn.app.data.vk.VkAccount
+import com.freeturn.app.data.vk.VkAccountJson
+import com.freeturn.app.data.vk.VkAvatars
+import com.freeturn.app.data.vk.withLogin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -55,8 +59,9 @@ class AppPreferences(context: Context) {
         val RESTART_SERVER_ON_SWITCH = booleanPreferencesKey("restart_server_on_switch")
         val HOTSPOT_PROXY = booleanPreferencesKey("hotspot_proxy")
         val RELAY_BY_LINK = booleanPreferencesKey("exp_relay_by_link")
+        val VK_ACCOUNTS = stringPreferencesKey("vk_accounts")
+        val VK_ACCOUNT_ID = stringPreferencesKey("vk_account_id")
         val ALLOC_STAGGER = booleanPreferencesKey("exp_alloc_stagger")
-        val SFU_LINK = stringPreferencesKey("exp_sfu_link")
         val SFU_PRESET = stringPreferencesKey("exp_sfu_preset")
         val SERVERS_JSON = stringPreferencesKey("servers_json")
         val ACTIVE_SERVER_ID = stringPreferencesKey("active_server_id")
@@ -172,8 +177,11 @@ class AppPreferences(context: Context) {
     val hotspotProxyEnabledFlow: Flow<Boolean> = prefFlow { prefs -> prefs[HOTSPOT_PROXY] ?: false }
 
     val relayByLinkFlow: Flow<Boolean> = prefFlow { prefs -> prefs[RELAY_BY_LINK] ?: false }
+    val vkAccountsFlow: Flow<List<VkAccount>> =
+        prefFlow { prefs -> VkAccountJson.decodeList(prefs[VK_ACCOUNTS]) }.distinctUntilChanged()
+    /** Аккаунт, которым Relay входит вместо гостя; пусто - гость. */
+    val vkAccountIdFlow: Flow<String> = prefFlow { prefs -> prefs[VK_ACCOUNT_ID] ?: "" }
     val allocStaggerFlow: Flow<Boolean> = prefFlow { prefs -> prefs[ALLOC_STAGGER] ?: false }
-    val sfuLinkFlow: Flow<String> = prefFlow { prefs -> prefs[SFU_LINK] ?: "" }
     val sfuPresetFlow: Flow<String> = prefFlow { prefs -> prefs[SFU_PRESET] ?: SfuPreset.BALANCED }
 
     val tgSubscribeShownFlow: Flow<Boolean> = prefFlow { prefs -> prefs[TG_SUBSCRIBE_SHOWN] ?: false }
@@ -356,12 +364,29 @@ class AppPreferences(context: Context) {
         context.dataStore.edit { it[RELAY_BY_LINK] = enabled }
     }
 
-    suspend fun setAllocStagger(enabled: Boolean) {
-        context.dataStore.edit { it[ALLOC_STAGGER] = enabled }
+    suspend fun addVkAccount(account: VkAccount) {
+        context.dataStore.edit { prefs ->
+            prefs[VK_ACCOUNTS] = VkAccountJson.encodeList(VkAccountJson.decodeList(prefs[VK_ACCOUNTS]).withLogin(account))
+        }
     }
 
-    suspend fun setSfuLink(link: String) {
-        context.dataStore.edit { it[SFU_LINK] = link }
+    suspend fun removeVkAccount(id: String) {
+        var gone: VkAccount? = null
+        context.dataStore.edit { prefs ->
+            val list = VkAccountJson.decodeList(prefs[VK_ACCOUNTS])
+            gone = list.firstOrNull { it.id == id }
+            prefs[VK_ACCOUNTS] = VkAccountJson.encodeList(list.filterNot { it.id == id })
+            if (prefs[VK_ACCOUNT_ID] == id) prefs.remove(VK_ACCOUNT_ID)
+        }
+        gone?.takeIf { it.userId != 0L }?.let { VkAvatars.delete(context, it.userId) }
+    }
+
+    suspend fun setVkAccountId(id: String) {
+        context.dataStore.edit { it[VK_ACCOUNT_ID] = id }
+    }
+
+    suspend fun setAllocStagger(enabled: Boolean) {
+        context.dataStore.edit { it[ALLOC_STAGGER] = enabled }
     }
 
     suspend fun setSfuPreset(preset: String) {
@@ -429,7 +454,12 @@ class AppPreferences(context: Context) {
      */
     suspend fun restoreBackup(data: BackupData): Int {
         context.dataStore.edit { prefs ->
+            // Сессии VK не в бэкапе: импорт профиля не разлогинивает аккаунты.
+            val accounts = prefs[VK_ACCOUNTS]
+            val accountId = prefs[VK_ACCOUNT_ID]
             prefs.clearProfile()
+            accounts?.let { prefs[VK_ACCOUNTS] = it }
+            accountId?.let { prefs[VK_ACCOUNT_ID] = it }
             prefs[SERVERS_JSON] = ServerJson.encodeList(data.servers)
             val active = data.activeId?.takeIf { id -> data.servers.any { it.id == id } }
                 ?: data.servers.firstOrNull()?.id

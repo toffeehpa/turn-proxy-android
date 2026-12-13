@@ -185,7 +185,7 @@ fun ClientSetupScreen(
                 ConnectionCard(
                     serverAddress = serverAddress,
                     onServerAddress = { serverAddress = it; fieldsDirty = true },
-                    showCallLink = saved.provider == Provider.RELAY && relayByLink,
+                    showCallLink = saved.provider != Provider.DIRECT && relayByLink,
                     callLink = callLink,
                     onCallLink = { callLink = it; fieldsDirty = true },
                     localPort = localPort,
@@ -218,9 +218,11 @@ fun ClientSetupScreen(
                     onUseCarrierDns = { v -> clientEdit { it.copy(useCarrierDns = v) } }
                 )
 
-                // Транспорт до реле, captcha и свой TURN - всё про relay; direct их игнорирует.
-                if (saved.provider == Provider.RELAY) {
+                // Канал, транспорт до реле, captcha и свой TURN - всё про relay; direct их игнорирует.
+                if (saved.provider != Provider.DIRECT) {
                     AdvancedSection(
+                        provider = saved.provider,
+                        onProvider = { v -> clientEdit { it.copy(provider = v) } },
                         useUdp = saved.useUdp,
                         onUseUdp = { v -> clientEdit { it.copy(useUdp = v) } },
                         manualCaptcha = saved.manualCaptcha,

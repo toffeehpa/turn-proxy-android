@@ -76,6 +76,12 @@ class ServerCommandTest {
         val relay = Server(name = "r")
         assertTrue("--sfu-room=" in ServerCommand.Apply(relay.applyOptions()).toArgv())
         assertEquals(room, started.withApplied(ApplyResult("id", "", "", room)).opts.sfuRoom)
+        // По ссылке мост входит в звонок Relay, и TURN идёт туда же.
+        val link = "https://vk.ru/call/join/own"
+        val byLink = started.copy(client = started.client.copy(callLink = link))
+        assertTrue("--sfu-room=$link" in ServerCommand.Apply(byLink.applyOptions(byLink = true)).toArgv())
+        assertEquals(link, byLink.relayCall(byLink = true))
+        assertEquals(room, byLink.relayCall(byLink = false))
     }
 
     @Test

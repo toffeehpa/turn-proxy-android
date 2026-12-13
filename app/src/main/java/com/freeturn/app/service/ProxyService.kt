@@ -29,6 +29,7 @@ import com.freeturn.app.domain.proxy.ProxyStore
 import com.freeturn.app.domain.proxy.SocketProtector
 import com.freeturn.app.domain.proxy.Socks5Server
 import com.freeturn.app.domain.proxy.TunHandle
+import com.freeturn.app.domain.server.relayCall
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -194,9 +195,10 @@ class ProxyService : VpnService() {
         // Один снимок профиля: раздельные чтения смешали бы peer одного сервера с obf другого.
         val server = prefs.activeServerFlow.first()
         val opts = server?.opts ?: ServerOpts()
-        // SFU идёт в звонок моста; ручная ссылка из экспериментальных - для проверок.
+        val byLink = prefs.relayByLinkFlow.first()
+        // TURN и SFU - реле одного звонка: ссылка из экспериментальных или звонок моста.
         val cfg = (server?.client ?: ClientConfig()).let {
-            if (it.provider == Provider.SFU) it.copy(callLink = prefs.sfuLinkFlow.first().trim().ifEmpty { opts.sfuRoom }) else it
+            if (it.provider == Provider.DIRECT) it else it.copy(callLink = server?.relayCall(byLink).orEmpty())
         }
         if (!isCurrent(session)) return
         // Лог рестарта не чистим: строка "Процесс запущен" от App - единственный след того,
@@ -205,8 +207,7 @@ class ProxyService : VpnService() {
         val startReason = if (fresh) "команда START" else "возврат сервиса"
         log.add("Сессия $session: запуск ($startReason), pid=${android.os.Process.myPid()}")
 
-        val byLink = cfg.provider == Provider.RELAY && prefs.relayByLinkFlow.first()
-        if (cfg.serverAddress.isBlank() || (byLink && cfg.callLink.isBlank())) {
+        if (cfg.serverAddress.isBlank() || (byLink && cfg.provider != Provider.DIRECT && cfg.callLink.isBlank())) {
             fail(getString(R.string.proxy_error_not_configured))
             return
         }
@@ -329,7 +330,8 @@ class ProxyService : VpnService() {
         carrierDns = if (cfg.useCarrierDns) network.physicalDnsServers() else null,
         ownClientId = prefs.ownClientId(),
         sfu = SfuPreset.toCore(prefs.sfuPresetFlow.first()),
-        relayByLink = prefs.relayByLinkFlow.first(),
+        vkAccounts = prefs.vkAccountsFlow.first(),
+        vkAccountId = prefs.vkAccountIdFlow.first(),
         allocStaggerMs = ClientConfig.ALLOC_STAGGER_MS.takeIf { prefs.allocStaggerFlow.first() },
     )
 

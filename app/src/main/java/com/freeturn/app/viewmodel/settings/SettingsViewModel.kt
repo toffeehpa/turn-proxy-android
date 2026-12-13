@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.freeturn.app.data.AppPreferences
 import com.freeturn.app.data.config.SfuPreset
+import com.freeturn.app.data.vk.VkAccount
 import com.freeturn.app.domain.UpdateState
 import com.freeturn.app.domain.update.AppUpdater
 import kotlinx.coroutines.flow.Flow
@@ -37,8 +38,9 @@ class SettingsViewModel(
     val restartServerOnSwitch: StateFlow<Boolean> = prefs.restartServerOnSwitchFlow.state(false)
     val hotspotProxyEnabled: StateFlow<Boolean> = prefs.hotspotProxyEnabledFlow.state(false)
     val relayByLink: StateFlow<Boolean> = prefs.relayByLinkFlow.state(false)
+    val vkAccounts: StateFlow<List<VkAccount>> = prefs.vkAccountsFlow.state(emptyList())
+    val vkAccountId: StateFlow<String> = prefs.vkAccountIdFlow.state("")
     val allocStagger: StateFlow<Boolean> = prefs.allocStaggerFlow.state(false)
-    val sfuLink: StateFlow<String> = prefs.sfuLinkFlow.state("")
     val sfuPreset: StateFlow<String> = prefs.sfuPresetFlow.state(SfuPreset.BALANCED)
     val suppressUpdatePrompt: StateFlow<Boolean> = prefs.suppressUpdatePromptFlow.state(false)
     val suppressTgPrompt: StateFlow<Boolean> = prefs.suppressTgPromptFlow.state(false)
@@ -101,12 +103,20 @@ class SettingsViewModel(
         viewModelScope.launch { prefs.setRelayByLink(enabled) }
     }
 
-    fun setAllocStagger(enabled: Boolean) {
-        viewModelScope.launch { prefs.setAllocStagger(enabled) }
+    fun addVkAccount(account: VkAccount) {
+        viewModelScope.launch { prefs.addVkAccount(account) }
     }
 
-    fun setSfuLink(link: String) {
-        viewModelScope.launch { prefs.setSfuLink(link) }
+    fun removeVkAccount(id: String) {
+        viewModelScope.launch { prefs.removeVkAccount(id) }
+    }
+
+    fun setVkAccountId(id: String) {
+        viewModelScope.launch { prefs.setVkAccountId(id) }
+    }
+
+    fun setAllocStagger(enabled: Boolean) {
+        viewModelScope.launch { prefs.setAllocStagger(enabled) }
     }
 
     fun setSfuPreset(preset: String) {

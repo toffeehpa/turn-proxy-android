@@ -2,6 +2,7 @@
 
 package com.freeturn.app.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +19,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -41,12 +45,15 @@ import com.freeturn.app.ui.theme.Spacing
 @Composable
 fun ServerRow(
     name: String,
-    subtitle: String,
+    subtitle: String?,
     isActive: Boolean,
     shape: Shape,
     onClick: () -> Unit,
     // Лист на главном сам лежит на surfaceContainerLow - ему нужен контейнер потемнее.
     inactiveContainer: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    iconRes: Int = R.drawable.database_24px,
+    /** Картинка вместо иконки (аватарка), тем же кругом. */
+    image: ImageBitmap? = null,
     /** Простой иконко-трейлинг (шеврон навигации) - тинт согласован с подзаголовком. */
     trailingIconRes: Int? = null,
     /** Интерактивный трейлинг (IconButton) - у него свой тач-таргет, край прижимается. */
@@ -91,12 +98,21 @@ fun ServerRow(
                     .background(iconContainer, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painterResource(R.drawable.database_24px),
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
+                if (image != null) {
+                    Image(
+                        image,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(44.dp).clip(CircleShape)
+                    )
+                } else {
+                    Icon(
+                        painterResource(iconRes),
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -106,13 +122,15 @@ fun ServerRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = subColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (subtitle != null) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = subColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             if (trailingIconRes != null) {
                 Icon(

@@ -41,6 +41,7 @@ import com.freeturn.app.data.config.SplitTunnelMode
 import com.freeturn.app.ui.components.SettingsContentMaxWidth
 import com.freeturn.app.ui.util.HapticUtil
 import com.freeturn.app.ui.screens.splittunnel.SplitTunnelModal
+import com.freeturn.app.ui.screens.vk.VkAccountsSheet
 import com.freeturn.app.viewmodel.proxy.ProxyViewModel
 import com.freeturn.app.viewmodel.server.ServerConfigViewModel
 import com.freeturn.app.viewmodel.settings.SettingsViewModel
@@ -62,6 +63,8 @@ fun HomeScreen(
     val clientConfig by serverConfigViewModel.clientConfig.collectAsStateWithLifecycle()
     val updateState by settingsViewModel.updateState.collectAsStateWithLifecycle()
     val relayByLink by settingsViewModel.relayByLink.collectAsStateWithLifecycle()
+    val vkAccounts by settingsViewModel.vkAccounts.collectAsStateWithLifecycle()
+    val vkAccountId by settingsViewModel.vkAccountId.collectAsStateWithLifecycle()
     val suppressUpdatePrompt by settingsViewModel.suppressUpdatePrompt.collectAsStateWithLifecycle()
     val privacyMode by settingsViewModel.privacyMode.collectAsStateWithLifecycle()
     val seasonalDecor by settingsViewModel.seasonalDecor.collectAsStateWithLifecycle()
@@ -70,6 +73,7 @@ fun HomeScreen(
     RequestStartupPermissions(settingsViewModel)
 
     val showSplitSheet = rememberSaveable { mutableStateOf(false) }
+    val showVkAccounts = rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     // Нижний лист серверов (всегда виден).
@@ -132,6 +136,9 @@ fun HomeScreen(
                     callLink = clientConfig.callLink,
                     providerLocked = status.busy,
                     relayByLink = relayByLink,
+                    vkAccounts = vkAccounts,
+                    vkAccountId = vkAccountId,
+                    onOpenVkAccounts = { showVkAccounts.value = true },
                     onApplyServer = { id ->
                         serverConfigViewModel.applyServer(id)
                         scope.launch { sheetScaffoldState.bottomSheetState.partialExpand() }
@@ -201,6 +208,18 @@ fun HomeScreen(
             onModeChange = serverConfigViewModel::setSplitTunnelMode,
             onAppsChange = serverConfigViewModel::setSplitTunnelApps,
             onDismiss = { showSplitSheet.value = false },
+            containerColor = sheetColor
+        )
+    }
+
+    if (showVkAccounts.value) {
+        VkAccountsSheet(
+            accounts = vkAccounts,
+            selectedId = vkAccountId,
+            onSelect = settingsViewModel::setVkAccountId,
+            onAdd = settingsViewModel::addVkAccount,
+            onRemove = settingsViewModel::removeVkAccount,
+            onDismiss = { showVkAccounts.value = false },
             containerColor = sheetColor
         )
     }

@@ -101,7 +101,7 @@ class ServerViewModel(
     private fun applyActive(update: Boolean = false) {
         viewModelScope.launch {
             val server = prefs.serversSnapshot.first().active ?: return@launch
-            val applied = sshRepository.applyServer(server.applyOptions(), update) ?: return@launch
+            val applied = sshRepository.applyServer(server.applyOptions(prefs.relayByLinkFlow.first()), update) ?: return@launch
             orchestrator.saveApplied(server.withApplied(applied))
             orchestrator.restartProxyIfRunning()
         }

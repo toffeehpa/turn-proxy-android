@@ -74,7 +74,7 @@ class ImportViewModel(
                     link = link,
                     serverName = link.name.ifBlank { link.peer.substringBefore(':') },
                     callLink = link.callLink.trim(),
-                    needsCallLink = link.provider == Provider.RELAY && prefs.relayByLinkFlow.first(),
+                    needsCallLink = link.provider != Provider.DIRECT && prefs.relayByLinkFlow.first(),
                     duplicateAddress = servers.any {
                         it.client.serverAddress.equals(link.peer, ignoreCase = true)
                     },
