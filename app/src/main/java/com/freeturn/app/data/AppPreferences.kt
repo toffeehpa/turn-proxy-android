@@ -55,6 +55,7 @@ class AppPreferences(context: Context) {
         val RESTART_SERVER_ON_SWITCH = booleanPreferencesKey("restart_server_on_switch")
         val HOTSPOT_PROXY = booleanPreferencesKey("hotspot_proxy")
         val SFU_ENABLED = booleanPreferencesKey("exp_sfu_enabled")
+        val RELAY_BY_LINK = booleanPreferencesKey("exp_relay_by_link")
         val SFU_LINK = stringPreferencesKey("exp_sfu_link")
         val SFU_PRESET = stringPreferencesKey("exp_sfu_preset")
         val SERVERS_JSON = stringPreferencesKey("servers_json")
@@ -172,6 +173,7 @@ class AppPreferences(context: Context) {
 
     // Experimental: SFU-канал поверх звонка вместо TURN, глобально для всех серверов.
     val sfuEnabledFlow: Flow<Boolean> = prefFlow { prefs -> prefs[SFU_ENABLED] ?: false }
+    val relayByLinkFlow: Flow<Boolean> = prefFlow { prefs -> prefs[RELAY_BY_LINK] ?: false }
     val sfuLinkFlow: Flow<String> = prefFlow { prefs -> prefs[SFU_LINK] ?: "" }
     val sfuPresetFlow: Flow<String> = prefFlow { prefs -> prefs[SFU_PRESET] ?: SfuPreset.BALANCED }
 
@@ -353,6 +355,10 @@ class AppPreferences(context: Context) {
 
     suspend fun setSfuEnabled(enabled: Boolean) {
         context.dataStore.edit { it[SFU_ENABLED] = enabled }
+    }
+
+    suspend fun setRelayByLink(enabled: Boolean) {
+        context.dataStore.edit { it[RELAY_BY_LINK] = enabled }
     }
 
     suspend fun setSfuLink(link: String) {

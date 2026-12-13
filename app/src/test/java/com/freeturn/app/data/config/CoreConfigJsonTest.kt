@@ -43,7 +43,9 @@ class CoreConfigJsonTest {
     fun mapsFlatFields() {
         val o = parse(base)
         assertEquals("1.2.3.4:56000", o["peer"]!!.jsonPrimitive.content)
-        assertEquals(Provider.RELAY, o["provider"]!!.jsonPrimitive.content)
+        assertEquals(Provider.TEAMS, o["provider"]!!.jsonPrimitive.content)
+        val byLink = Json.parseToJsonElement(base.toCoreJson(ServerOpts(), relayByLink = true)).jsonObject
+        assertEquals(Provider.RELAY, byLink["provider"]!!.jsonPrimitive.content)
         // Маршрутами рулит VpnService, подписок в приложении нет.
         assertEquals(false, o["routes"]!!.jsonPrimitive.content.toBoolean())
         assertEquals("", o["subUrl"]!!.jsonPrimitive.content)

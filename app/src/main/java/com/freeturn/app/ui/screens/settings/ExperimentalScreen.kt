@@ -55,6 +55,7 @@ fun ExperimentalScreen(
     onBack: () -> Unit
 ) {
     val sfuEnabled by settingsViewModel.sfuEnabled.collectAsStateWithLifecycle()
+    val relayByLink by settingsViewModel.relayByLink.collectAsStateWithLifecycle()
     val sfuLink by settingsViewModel.sfuLink.collectAsStateWithLifecycle()
     val sfuPreset by settingsViewModel.sfuPreset.collectAsStateWithLifecycle()
     // Своё поле на время ввода: DataStore отвечает асинхронно и курсор бы прыгал.
@@ -88,6 +89,16 @@ fun ExperimentalScreen(
                     .padding(horizontal = Spacing.lg, vertical = Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
+                SettingsCard {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.relay_by_link_title),
+                        subtitle = stringResource(R.string.relay_by_link_desc),
+                        iconRes = R.drawable.link_24px,
+                        checked = relayByLink,
+                        onCheckedChange = { settingsViewModel.setRelayByLink(it) }
+                    )
+                }
+
                 SettingsCard {
                     SettingsSwitchRow(
                         title = stringResource(R.string.sfu_title),

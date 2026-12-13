@@ -417,6 +417,8 @@
     <string name="settings_advanced_desc">Отладка и диагностика</string>
     <string name="settings_experimental">Экспериментальные функции</string>
     <string name="settings_experimental_desc">Новое и непроверенное, может не работать</string>
+    <string name="relay_by_link_title">Relay по ссылке на звонок</string>
+    <string name="relay_by_link_desc">Relay заходит в звонок по ссылке, а не начинает свой гостем. Анонимный вход в звонки VK закрыт</string>
     <string name="sfu_title">SFU-канал VK Calls</string>
     <string name="sfu_desc">Трафик идёт видеотреком через SFU звонка, а не через TURN. Мост на сервер ставится при настройке по SSH</string>
     <string name="sfu_link_label">Ссылка на звонок для SFU</string>

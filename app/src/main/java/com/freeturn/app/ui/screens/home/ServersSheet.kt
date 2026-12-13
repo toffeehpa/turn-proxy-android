@@ -81,6 +81,7 @@ internal fun ServersSheetContent(
     callLink: String = "",
     // Прокси запущен - провайдер и ссылку не меняем (иначе реконнект).
     providerLocked: Boolean = false,
+    relayByLink: Boolean = false,
     onApplyServer: (String) -> Unit = {},
     onOpenServerSettings: (String) -> Unit = {},
     onSaveCallLink: (String) -> Unit = {},
@@ -140,6 +141,7 @@ internal fun ServersSheetContent(
             editable = providerEditable,
             showLockHint = active != null && providerLocked,
             callLink = callLink,
+            relayByLink = relayByLink,
             onProvider = onSetProvider,
             onEditCallLink = { showCallLinkDialog = true },
             modifier = Modifier.padding(horizontal = Spacing.lg)
@@ -203,6 +205,7 @@ private fun ProviderPicker(
     editable: Boolean,
     showLockHint: Boolean,
     callLink: String,
+    relayByLink: Boolean,
     onProvider: (String) -> Unit,
     onEditCallLink: () -> Unit,
     modifier: Modifier = Modifier
@@ -225,7 +228,7 @@ private fun ProviderPicker(
             )
         }
         AnimatedVisibility(
-            visible = current == Provider.RELAY,
+            visible = current == Provider.RELAY && relayByLink,
             enter = if (reducedMotion) EnterTransition.None
                 else expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
                     fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),

@@ -68,6 +68,7 @@ fun ClientSetupScreen(
     val sshConfig by serverViewModel.sshConfig.collectAsStateWithLifecycle()
     val activeProxyListen by serverConfigViewModel.proxyListen.collectAsStateWithLifecycle()
     val privacyMode by settingsViewModel.privacyMode.collectAsStateWithLifecycle()
+    val relayByLink by settingsViewModel.relayByLink.collectAsStateWithLifecycle()
 
     // Источник данных: конкретный сервер по id либо активный.
     val server = serverId?.let { id -> snapshot.list.firstOrNull { it.id == id } }
@@ -184,7 +185,7 @@ fun ClientSetupScreen(
                 ConnectionCard(
                     serverAddress = serverAddress,
                     onServerAddress = { serverAddress = it; fieldsDirty = true },
-                    showCallLink = saved.provider == Provider.RELAY,
+                    showCallLink = saved.provider == Provider.RELAY && relayByLink,
                     callLink = callLink,
                     onCallLink = { callLink = it; fieldsDirty = true },
                     localPort = localPort,

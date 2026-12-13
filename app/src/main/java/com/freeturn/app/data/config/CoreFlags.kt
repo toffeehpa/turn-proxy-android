@@ -28,6 +28,8 @@ object Provider {
     const val DIRECT = "direct"
     /** Experimental: видеотрек через SFU звонка. В профиль сервера не пишется, только оверрайд. */
     const val SFU = "sfu"
+    /** Wire-значение Relay без ссылки: ядро само начинает звонок гостем VK Teams. */
+    const val TEAMS = "vkteams"
     val VALUES = listOf(RELAY, DIRECT)
 }
 

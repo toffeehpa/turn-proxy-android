@@ -206,7 +206,8 @@ class ProxyService : VpnService() {
         val startReason = if (fresh) "команда START" else "возврат сервиса"
         log.add("Сессия $session: запуск ($startReason), pid=${android.os.Process.myPid()}")
 
-        if (cfg.serverAddress.isBlank() || (cfg.provider == Provider.RELAY && cfg.callLink.isBlank())) {
+        val byLink = cfg.provider == Provider.RELAY && prefs.relayByLinkFlow.first()
+        if (cfg.serverAddress.isBlank() || (byLink && cfg.callLink.isBlank())) {
             fail(getString(R.string.proxy_error_not_configured))
             return
         }
@@ -325,6 +326,7 @@ class ProxyService : VpnService() {
         carrierDns = if (cfg.useCarrierDns) network.physicalDnsServers() else null,
         ownClientId = prefs.ownClientId(),
         sfu = SfuPreset.toCore(prefs.sfuPresetFlow.first()),
+        relayByLink = prefs.relayByLinkFlow.first(),
     )
 
     private fun onNetworkHandover() {

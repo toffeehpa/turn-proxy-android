@@ -33,6 +33,7 @@ data class ImportUiState(
     val link: FreeturnLink? = null,
     val serverName: String = "",
     val callLink: String = "",
+    val needsCallLink: Boolean = false,
     val duplicateAddress: Boolean = false,
     val duplicateConf: Boolean = false,
     val parseError: Boolean = false,
@@ -42,7 +43,7 @@ data class ImportUiState(
 ) {
     val canConfirm: Boolean
         get() = link != null && !saving && !saved &&
-            (link.provider != Provider.RELAY || callLink.isNotBlank())
+            (!needsCallLink || callLink.isNotBlank())
 }
 
 class ImportViewModel(
@@ -73,6 +74,7 @@ class ImportViewModel(
                     link = link,
                     serverName = link.name.ifBlank { link.peer.substringBefore(':') },
                     callLink = link.callLink.trim(),
+                    needsCallLink = link.provider == Provider.RELAY && prefs.relayByLinkFlow.first(),
                     duplicateAddress = servers.any {
                         it.client.serverAddress.equals(link.peer, ignoreCase = true)
                     },

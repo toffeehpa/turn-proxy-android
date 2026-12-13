@@ -116,6 +116,7 @@ fun ClientConfig.toCoreJson(
     carrierDns: String? = null,
     ownClientId: String = "",
     sfu: CoreConfigJson.Sfu? = null,
+    relayByLink: Boolean = false,
 ): String {
     val dnsServers = coreDnsServers { carrierDns }
 
@@ -129,7 +130,7 @@ fun ClientConfig.toCoreJson(
             clientId = clientId.ifBlank { ownClientId },
             // Подписок в приложении нет: узел всегда задан руками или ссылкой.
             subUrl = "",
-            provider = provider,
+            provider = if (provider == Provider.RELAY && !relayByLink) Provider.TEAMS else provider,
             // Маршрутами на Android рулит VpnService.
             routes = false,
             turn = CoreConfigJson.Turn(

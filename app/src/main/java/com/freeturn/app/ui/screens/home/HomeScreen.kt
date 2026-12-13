@@ -61,6 +61,7 @@ fun HomeScreen(
     val uptimeText = rememberProxyUptime(status.connectedSince)
     val clientConfig by serverConfigViewModel.clientConfig.collectAsStateWithLifecycle()
     val updateState by settingsViewModel.updateState.collectAsStateWithLifecycle()
+    val relayByLink by settingsViewModel.relayByLink.collectAsStateWithLifecycle()
     val suppressUpdatePrompt by settingsViewModel.suppressUpdatePrompt.collectAsStateWithLifecycle()
     val privacyMode by settingsViewModel.privacyMode.collectAsStateWithLifecycle()
     val seasonalDecor by settingsViewModel.seasonalDecor.collectAsStateWithLifecycle()
@@ -130,6 +131,7 @@ fun HomeScreen(
                     privacyMode = privacyMode,
                     callLink = clientConfig.callLink,
                     providerLocked = status.busy,
+                    relayByLink = relayByLink,
                     onApplyServer = { id ->
                         serverConfigViewModel.applyServer(id)
                         scope.launch { sheetScaffoldState.bottomSheetState.partialExpand() }
