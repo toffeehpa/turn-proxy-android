@@ -1,7 +1,9 @@
 package com.freeturn.app.domain.server
 
+import com.freeturn.app.data.config.ClientConfig
 import com.freeturn.app.data.config.KcpProfile
 import com.freeturn.app.data.config.ObfProfile
+import com.freeturn.app.data.config.Provider
 import com.freeturn.app.data.config.ProxyMode
 import com.freeturn.app.data.server.Server
 import com.freeturn.app.data.server.ServerBackend
@@ -36,6 +38,16 @@ class ServerCommandTest {
     }
 
     @Test
+    fun `apply sends video profile and key`() {
+        for (profile in listOf(ObfProfile.RTPVP8, ObfProfile.RTPH264)) {
+            val opts = ServerOpts(obfProfile = profile, obfKey = "ab".repeat(32))
+            val argv = Server(name = "s", opts = opts).applyOptions().toArgv()
+            assertTrue("--obf-profile=$profile" in argv)
+            assertTrue("--obf-key=${opts.obfKey}" in argv)
+        }
+    }
+
+    @Test
     fun `apply external tcp sends connect and full kcp`() {
         val argv = ApplyOptions(
             method = ServerMethod.DOCKER,
@@ -64,20 +76,22 @@ class ServerCommandTest {
     }
 
     @Test
-    fun `apply sends sfu room only for a valid call link`() {
-        val link = "https://vk.ru/call/join/abc_DEF-123"
-        assertEquals(link, sfuRoomOf(" $link "))
-        assertEquals("", sfuRoomOf("vk.ru/call/join/abc"))
-        assertEquals("", sfuRoomOf("https://evil.example/call/join/abc"))
-        val argv = ApplyOptions(
-            method = ServerMethod.SYSTEMD,
-            backend = ServerBackend.NEW,
-            listenPort = 56000,
-            sfuRoom = sfuRoomOf(link)
-        ).toArgv()
-        assertTrue("--sfu-room=$link" in argv)
+    fun `apply asks the bridge for a call only for sfu`() {
+        val room = "https://vk.ru/call/join/42abc_DEF-123"
+        val sfu = Server(name = "s", client = ClientConfig(provider = Provider.SFU))
+        assertTrue("--sfu-room=$SFU_ROOM_NEW" in ServerCommand.Apply(sfu.applyOptions()).toArgv())
+        val started = sfu.copy(opts = ServerOpts(sfuRoom = room))
+        assertTrue("--sfu-room=$room" in ServerCommand.Apply(started.applyOptions()).toArgv())
         // Пустая ссылка снимает мост, поэтому ключ шлётся всегда.
-        assertTrue("--sfu-room=" in ApplyOptions(method = ServerMethod.SYSTEMD, backend = ServerBackend.NEW, listenPort = 56000).toArgv())
+        val relay = Server(name = "r")
+        assertTrue("--sfu-room=" in ServerCommand.Apply(relay.applyOptions()).toArgv())
+        assertEquals(room, started.withApplied(ApplyResult("id", "", "", room)).opts.sfuRoom)
+        // По ссылке мост входит в звонок Relay, и TURN идёт туда же.
+        val link = "https://vk.ru/call/join/own"
+        val byLink = started.copy(client = started.client.copy(callLink = link))
+        assertTrue("--sfu-room=$link" in ServerCommand.Apply(byLink.applyOptions(byLink = true)).toArgv())
+        assertEquals(link, byLink.relayCall(byLink = true))
+        assertEquals(room, byLink.relayCall(byLink = false))
     }
 
     @Test

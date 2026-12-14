@@ -80,6 +80,25 @@ class ServerJsonTest {
     }
 
     @Test
+    fun `video profile survives a rewrite`() {
+        for (profile in listOf("rtpvp8", "rtph264")) {
+            val raw = """[{"id":"1","opts":{"obfProfile":"$profile"}}]"""
+            val saved = ServerJson.encodeList(ServerJson.decodeList(raw))
+            assertEquals(profile, ServerJson.decodeList(saved).single().opts.obfProfile)
+            assertEquals(false, ObfProfile.unsupported(profile))
+        }
+    }
+
+    @Test
+    fun `unknown obf profile survives a rewrite`() {
+        val raw = """[{"id":"1","opts":{"obfProfile":"future"}}]"""
+        assertEquals(true, ObfProfile.unsupported(ServerJson.decodeList(raw).single().opts.obfProfile))
+        val saved = ServerJson.encodeList(ServerJson.decodeList(raw))
+        assertEquals("future", ServerJson.decodeList(saved).single().opts.obfProfile)
+        assertEquals(ObfProfile.NONE, ServerJson.decodeList("""[{"id":"2"}]""").single().opts.obfProfile)
+    }
+
+    @Test
     fun `unknown mode falls back to udp`() {
         val raw = """[{"id":"1","name":"s","opts":{"proxyMode":"quic"}}]"""
         assertEquals(ProxyMode.UDP, ServerJson.decodeList(raw).single().opts.proxyMode)

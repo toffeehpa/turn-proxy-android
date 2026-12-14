@@ -41,6 +41,7 @@ data class ApplyData(
     /** Ключ после apply: пустой в запросе -> сервер сгенерировал свой. */
     @SerialName("obf_key") val obfKey: String = "",
     @SerialName("needs_restart") val needsRestart: Boolean = false,
+    @SerialName("sfu_room") val sfuRoom: String = "",
 )
 
 @Serializable

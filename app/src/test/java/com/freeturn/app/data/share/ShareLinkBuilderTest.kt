@@ -50,6 +50,18 @@ class ShareLinkBuilderTest {
     }
 
     @Test
+    fun `video link omits audio timing`() {
+        val srv = server(opts = ServerOpts("rtpopus3", key, obfTimingMs = 20))
+        for (profile in listOf("rtpvp8", "rtph264")) {
+            val info = ShareInfo(obfProfile = profile, obfKey = key)
+            val link = FreeturnLink.parse(ShareLinkBuilder.build(srv, info, "u", null)).getOrThrow()
+            assertEquals(profile, link.obfProfile)
+            assertEquals(key, link.obfKey)
+            assertEquals(0, link.obfTimingMs)
+        }
+    }
+
+    @Test
     fun `fallback to local opts when server never started`() {
         val srv = server(opts = ServerOpts("rtpopus", key))
         val link = FreeturnLink.parse(

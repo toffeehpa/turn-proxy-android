@@ -203,10 +203,13 @@ fun SetupConfigStep(
                 selected = draft.obfProfile,
                 onSelect = { onDraftChange(draft.copy(obfProfile = it)) }
             )
-            Hint(stringResource(
-                if (draft.obfProfile == ObfProfile.NONE) R.string.setup_obf_hint_none
-                else R.string.setup_obf_hint_rtpopus
-            ))
+            when {
+                reinstall && draft.installedObfProfile != null && draft.installedObfProfile != draft.obfProfile ->
+                    Hint(stringResource(R.string.obf_new_links))
+                draft.obfProfile == ObfProfile.NONE -> Hint(stringResource(R.string.setup_obf_hint_none))
+                ObfProfile.usesTiming(draft.obfProfile) -> Hint(stringResource(R.string.setup_obf_hint_rtpopus))
+                else -> Hint(stringResource(R.string.setup_obf_hint_video))
+            }
         }
     }
 

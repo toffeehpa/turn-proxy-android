@@ -46,5 +46,5 @@ inline fun <reified T> ControlResponse.requireData(): Result<T> =
 
 fun ControlResponse.applyResult(): Result<ApplyResult> =
     requireData<ApplyData>().map {
-        ApplyResult(it.owner.clientId, decodeBase64(it.owner.confB64).orEmpty(), it.obfKey)
+        ApplyResult(it.owner.clientId, decodeBase64(it.owner.confB64).orEmpty(), it.obfKey, it.sfuRoom)
     }

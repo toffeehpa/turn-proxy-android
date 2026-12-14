@@ -127,6 +127,7 @@
     <string name="setup_backend_protocol_desc">UDP - WireGuard/AmneziaWG, TCP - Xray</string>
     <string name="setup_listen_port_desc">Внешний UDP-порт сервера, случайный из диапазона 56000–56999</string>
     <string name="setup_obf_hint_rtpopus">Трафик маскируется под голосовой звонок. Ключ сгенерируется и подставится автоматически.</string>
+    <string name="setup_obf_hint_video">Трафик маскируется под видеозвонок. Ключ сгенерируется и подставится автоматически.</string>
     <string name="setup_obf_hint_none">Без маскировки трафика. Можно включить позже в настройках сервера.</string>
     <string name="setup_call_link_hint">Можно заполнить позже в настройках подключения</string>
     <string name="setup_task_persist">Сохранение конфигурации</string>
@@ -219,12 +220,20 @@
     <string name="obf_timing_off">Пейсинг: выкл</string>
     <string name="obf_timing_format">Пейсинг: %1$d мс</string>
     <string name="obf_timing_hint">Пауза между пакетами на обеих сторонах. 20 мс - как у голосового звонка; чем больше, тем ниже потолок скорости.</string>
+    <string name="obf_rtpvp8">rtpvp8 (экспериментально)</string>
+    <string name="obf_rtph264">rtph264 (экспериментально)</string>
+    <string name="obf_unsupported">Профиль обфускации не поддерживается. Обновите приложение.</string>
+    <string name="obf_new_links">После смены профиля выдайте новые ссылки.</string>
     <string name="obf_none">Выкл</string>
     <string name="obf_rtpopus" translatable="false">rtpopus</string>
     <string name="obf_rtpopus2" translatable="false">rtpopus2</string>
     <string name="obf_rtpopus3" translatable="false">rtpopus3</string>
     <string name="provider_relay" translatable="false">Relay</string>
     <string name="provider_direct" translatable="false">Direct</string>
+    <string name="provider_sfu" translatable="false">SFU</string>
+    <string name="channel_turn" translatable="false">TURN</string>
+    <string name="relay_channel">Канал</string>
+    <string name="relay_channel_desc">TURN - основной, SFU - запасной через видео звонка</string>
     <string name="provider_locked">Остановите подключение, чтобы сменить способ или ссылку</string>
     <string name="obf_key_empty_hint">Пусто - ключ сгенерируется при применении</string>
     <string name="obf_key_invalid_hint">Неверный формат - нужны 64 hex-символа</string>
@@ -346,6 +355,7 @@
     <string name="notif_proxy_vpn_denied">Разрешение VPN не выдано - прокси не запущен</string>
     <string name="proxy_error_service">Не удалось запустить сервис: %1$s</string>
     <string name="proxy_error_not_configured">Не заполнены настройки подключения</string>
+    <string name="proxy_error_sfu_room">Мост на сервере ещё не начал звонок - синхронизируйте сервер</string>
     <string name="proxy_error_config_rejected">Ядро отклонило конфигурацию: %1$s</string>
     <string name="proxy_error_core_start">Ядро не запустилось: %1$s</string>
     <string name="proxy_error_tunnel_config">Не удалось разобрать конфиг WireGuard: %1$s</string>
@@ -417,12 +427,22 @@
     <string name="settings_advanced_desc">Отладка и диагностика</string>
     <string name="settings_experimental">Экспериментальные функции</string>
     <string name="settings_experimental_desc">Новое и непроверенное, может не работать</string>
-    <string name="sfu_title">SFU-канал VK Calls</string>
-    <string name="sfu_desc">Трафик идёт видеотреком через SFU звонка, а не через TURN. Мост на сервер ставится при настройке по SSH</string>
-    <string name="sfu_link_label">Ссылка на звонок для SFU</string>
-    <string name="sfu_link_hint">Пусто - ссылка звонка из настроек сервера</string>
-    <string name="sfu_link_error">Нужна ссылка вида https://vk.ru/call/join/…</string>
-    <string name="sfu_apply_note">Применяется со следующего подключения ко всем серверам</string>
+    <string name="relay_by_link_title">Relay по ссылке на звонок</string>
+    <string name="relay_by_link_desc">Входить в звонок VK Teams по ссылке вместо своего</string>
+    <string name="alloc_stagger_title">Разнесённый старт потоков</string>
+    <string name="alloc_stagger_desc">Подключать потоки по одному, а не все сразу</string>
+    <string name="vk_accounts_title">Аккаунты VK</string>
+    <string name="vk_account_guest">Гость</string>
+    <string name="vk_account_item">Аккаунт %d</string>
+    <string name="vk_account_added">Добавлен %s</string>
+    <string name="vk_account_add">Добавить аккаунт VK</string>
+    <string name="vk_account_remove_title">Удалить аккаунт?</string>
+    <string name="vk_account_remove_text">Приложение забудет сессию. Выйти из аккаунта на стороне VK можно в настройках VK</string>
+    <string name="vk_account_remove">Удалить</string>
+    <string name="vk_login_title">Вход в VK</string>
+    <string name="vk_login_subtitle">Пароль вводится на странице VK, приложение сохраняет только сессию</string>
+    <string name="vk_accounts_relogin">VK не принял аккаунты - войдите заново</string>
+    <string name="sfu_title">SFU</string>
     <string name="sfu_preset_title">Кадров в секунду</string>
     <string name="nerd_mode">Режим отладки</string>
     <string name="nerd_mode_desc">Открывает отладочную информацию: состояние ядра, журнал сервера и подробные логи</string>

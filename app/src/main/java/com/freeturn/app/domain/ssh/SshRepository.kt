@@ -1,6 +1,8 @@
 package com.freeturn.app.domain.ssh
 
 import android.content.Context
+import com.freeturn.app.R
+import com.freeturn.app.data.config.ObfProfile
 import com.freeturn.app.data.config.ProxyMode
 import com.freeturn.app.data.config.SshConfig
 import com.freeturn.app.data.control.ControlResponse
@@ -27,12 +29,13 @@ import kotlinx.serialization.json.contentOrNull
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-class SshRepository(context: Context, private val sshManager: SSHManager) {
+class SshRepository(private val context: Context, private val sshManager: SSHManager) {
 
     private val serverControl = ServerControl(context, sshManager)
 
     // Параллельные команды на одном SSHManager затирали бы fingerprint/_serverState.
     private val mutex = Mutex()
+    private var unsupportedObf = false
 
     var activeSshConfig: SshConfig? = null
         private set
@@ -115,6 +118,7 @@ class SshRepository(context: Context, private val sshManager: SSHManager) {
             val fp = sshManager.lastSeenFingerprint ?: config.hostFingerprint
             // Сохранённый rootMode мог устареть между SSH-сессиями.
             val mode = serverControl.detectRootMode(config) ?: config.rootMode
+            unsupportedObf = false
             activeSshConfig = config.copy(hostFingerprint = fp, rootMode = mode)
             _sshState.value = SshConnectionState.Connected(config.ip)
             checkServerStateLocked(activeSshConfig, silent = false)
@@ -130,6 +134,7 @@ class SshRepository(context: Context, private val sshManager: SSHManager) {
 
     fun disconnect() {
         activeSshConfig = null
+        unsupportedObf = false
         _sshState.value = SshConnectionState.Disconnected
         _serverState.value = ServerState.Unknown
     }
@@ -154,6 +159,7 @@ class SshRepository(context: Context, private val sshManager: SSHManager) {
         r.requireData<ProbeData>()
             .onSuccess { d ->
                 val c = d.config
+                unsupportedObf = ObfProfile.unsupported(c?.obfProfile)
                 _serverState.value = ServerState.Known(
                     installed = d.installed && c != null,
                     running = d.running,
@@ -168,6 +174,10 @@ class SshRepository(context: Context, private val sshManager: SSHManager) {
     suspend fun applyServer(opts: ApplyOptions, update: Boolean = false): ApplyResult? = mutex.withLock {
         val cfg = activeSshConfig ?: return@withLock null
         if (cfg.ip.isEmpty()) return@withLock null
+        if (unsupportedObf || ObfProfile.unsupported(opts.obfProfile)) {
+            _serverState.value = ServerState.Error(context.getString(R.string.obf_unsupported))
+            return@withLock null
+        }
         var bin = ""
         if (update && serverControl.hasLocalBinaries) {
             _serverState.value = ServerState.Working(ServerOperation.UPLOAD_BUILD)

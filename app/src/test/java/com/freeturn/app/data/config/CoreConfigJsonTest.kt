@@ -1,7 +1,11 @@
 package com.freeturn.app.data.config
 
 import com.freeturn.app.data.server.ServerOpts
+import com.freeturn.app.data.vk.VkAccount
+import com.freeturn.app.data.vk.VkAccountJson
+import com.freeturn.app.data.vk.withLogin
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -37,13 +41,18 @@ class CoreConfigJsonTest {
     )
 
     private fun parse(cfg: ClientConfig, srv: ServerOpts = ServerOpts(), carrierDns: String? = null) =
-        Json.parseToJsonElement(cfg.toCoreJson(srv, carrierDns)).jsonObject
+        json(cfg.toCoreJson(srv, carrierDns))
+
+    private fun json(s: String) = Json.parseToJsonElement(s).jsonObject
 
     @Test
     fun mapsFlatFields() {
         val o = parse(base)
         assertEquals("1.2.3.4:56000", o["peer"]!!.jsonPrimitive.content)
-        assertEquals(Provider.RELAY, o["provider"]!!.jsonPrimitive.content)
+        assertEquals(Provider.TEAMS, o["provider"]!!.jsonPrimitive.content)
+        // Relay всегда гость Teams; ссылка звонка - общая для TURN и SFU.
+        assertEquals("https://call.example/x", o["vk"]!!.jsonObject["links"]!!.jsonArray.single().jsonPrimitive.content)
+        assertTrue(parse(base.copy(callLink = ""))["vk"]!!.jsonObject["links"]!!.jsonArray.isEmpty())
         // Маршрутами рулит VpnService, подписок в приложении нет.
         assertEquals(false, o["routes"]!!.jsonPrimitive.content.toBoolean())
         assertEquals("", o["subUrl"]!!.jsonPrimitive.content)
@@ -199,6 +208,19 @@ class CoreConfigJsonTest {
     }
 
     @Test
+    fun videoKeepsProfileAcrossProvidersWithoutOpusTiming() {
+        for (profile in listOf(ObfProfile.RTPVP8, ObfProfile.RTPH264)) {
+            val opts = ServerOpts(obfProfile = profile, obfKey = "a".repeat(64), obfTimingMs = 20)
+            for (provider in listOf(Provider.DIRECT, Provider.RELAY, Provider.SFU)) {
+                val obf = parse(base.copy(provider = provider), opts)["obf"]!!.jsonObject
+                assertEquals(profile, obf["profile"]!!.jsonPrimitive.content)
+                assertEquals(opts.obfKey, obf["key"]!!.jsonPrimitive.content)
+                assertEquals(0, obf["timingMs"]!!.jsonPrimitive.content.toInt())
+            }
+        }
+    }
+
+    @Test
     fun magicTurnOnlyWithSwitch() {
         val off = parse(base.copy(magicTurn = "turn.example:3478"))["turn"]!!.jsonObject
         assertEquals("", off["host"]!!.jsonPrimitive.content)
@@ -218,5 +240,42 @@ class CoreConfigJsonTest {
             ClientConfig.DEFAULT_STREAMS_PER_CRED,
             o["vk"]!!.jsonObject["streamsPerCred"]!!.jsonPrimitive.content.toInt()
         )
+    }
+
+    @Test
+    fun relayTakesGuestAccountsAsFallbackOrTheChosenOne() {
+        val acc = listOf(
+            VkAccount(id = "a", p = "pa", remixsid = "rs", ua = "UA", secChUa = "\"Chromium\";v=\"131\""),
+            VkAccount(id = "b", p = "pb", remixsid = "", ua = "", secChUa = "")
+        )
+        val guest = json(base.toCoreJson(ServerOpts(), vkAccounts = acc))["vk"]!!.jsonObject
+        assertEquals(2, guest["accounts"]!!.jsonArray.size)
+        assertFalse(guest.containsKey("accountsOnly"))
+        val chosen = json(base.toCoreJson(ServerOpts(), vkAccounts = acc, vkAccountId = "b"))["vk"]!!.jsonObject
+        assertEquals("pb", chosen["accounts"]!!.jsonArray.single().jsonObject["p"]!!.jsonPrimitive.content)
+        assertTrue(chosen["accountsOnly"]!!.jsonPrimitive.content.toBoolean())
+        val sfu = json(base.copy(provider = Provider.SFU).toCoreJson(ServerOpts(), vkAccounts = acc, vkAccountId = "b"))
+        assertFalse(sfu["vk"]!!.jsonObject.containsKey("accounts"))
+        assertFalse(parse(base)["vk"]!!.jsonObject.containsKey("accounts"))
+    }
+
+    @Test
+    fun vkAccountsRoundTrip() {
+        val list = listOf(VkAccount(p = "pp", remixsid = "rs", ua = "UA", secChUa = "sc", addedAt = 7, userId = 42, name = "Иван Петров"))
+        assertEquals(list, VkAccountJson.decodeList(VkAccountJson.encodeList(list)))
+        assertEquals(emptyList<VkAccount>(), VkAccountJson.decodeList("""[{"remixsid":"no p"}]"""))
+    }
+
+    @Test
+    fun reloginUpdatesTheSameProfileInPlace() {
+        val a = VkAccount(id = "a", p = "p1", remixsid = "", ua = "", userId = 1, name = "A")
+        val b = VkAccount(id = "b", p = "p2", remixsid = "", ua = "", userId = 2, name = "B")
+        // Новая p, тот же профиль: запись та же, id (и выбор) сохраняется.
+        val again = listOf(a, b).withLogin(VkAccount(id = "new", p = "p3", remixsid = "", ua = "", userId = 1, name = "A2"))
+        assertEquals(listOf("a", "b"), again.map { it.id })
+        assertEquals("p3", again[0].p)
+        // Профиль не прочитался - различаем по p.
+        assertEquals(3, listOf(a, b).withLogin(VkAccount(p = "p4", remixsid = "", ua = "")).size)
+        assertEquals(listOf("a", "b"), listOf(a, b).withLogin(b.copy(id = "x", userId = 0)).map { it.id })
     }
 }

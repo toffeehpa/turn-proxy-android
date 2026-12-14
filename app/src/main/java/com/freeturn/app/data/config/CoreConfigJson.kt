@@ -2,6 +2,7 @@ package com.freeturn.app.data.config
 
 import com.freeturn.app.data.DnsList
 import com.freeturn.app.data.server.ServerOpts
+import com.freeturn.app.data.vk.VkAccount
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -34,7 +35,13 @@ data class CoreConfigJson(
     data class Sfu(val fps: Int, val batch: Int)
 
     @Serializable
-    data class Turn(val n: Int, val transport: String, val host: String, val port: String)
+    data class Turn(
+        val n: Int,
+        val transport: String,
+        val host: String,
+        val port: String,
+        val staggerMs: Int? = null
+    )
 
     @Serializable
     data class Proxy(val mode: String, val listen: String, val bond: Boolean? = null)
@@ -57,7 +64,14 @@ data class CoreConfigJson(
         val streamsPerCred: Int,
         val manualCaptcha: Boolean,
         val platform: String,
+        /** Сессии аккаунтов VK для Relay; пустой список не шлём - старые AAR его не знают. */
+        val accounts: List<Account>? = null,
+        /** Выбран аккаунт: ядро входит им сразу, без гостя. */
+        val accountsOnly: Boolean? = null,
     )
+
+    @Serializable
+    data class Account(val p: String, val remixsid: String, val ua: String, val secChUa: String)
 
     @Serializable
     data class Obf(val profile: String, val key: String, val timingMs: Int)
@@ -116,8 +130,14 @@ fun ClientConfig.toCoreJson(
     carrierDns: String? = null,
     ownClientId: String = "",
     sfu: CoreConfigJson.Sfu? = null,
+    allocStaggerMs: Int? = null,
+    vkAccounts: List<VkAccount> = emptyList(),
+    vkAccountId: String = "",
 ): String {
     val dnsServers = coreDnsServers { carrierDns }
+    // Выбранный аккаунт идёт один; при госте все аккаунты - запасные.
+    val chosen = vkAccounts.firstOrNull { it.id == vkAccountId }
+    val accounts = (chosen?.let(::listOf) ?: vkAccounts).takeIf { provider == Provider.RELAY && it.isNotEmpty() }
 
     val obfOn = srv.obfEnabled
     // Ядро поднимает встроенный туннель только поверх udp; UI тоже гасит выбор tcp.
@@ -129,7 +149,8 @@ fun ClientConfig.toCoreJson(
             clientId = clientId.ifBlank { ownClientId },
             // Подписок в приложении нет: узел всегда задан руками или ссылкой.
             subUrl = "",
-            provider = provider,
+            // Relay - всегда гость Teams: callLink - звонок моста или ссылка, пусто - свой звонок.
+            provider = if (provider == Provider.RELAY) Provider.TEAMS else provider,
             // Маршрутами на Android рулит VpnService.
             routes = false,
             turn = CoreConfigJson.Turn(
@@ -139,6 +160,7 @@ fun ClientConfig.toCoreJson(
                 transport = if (useUdp) CoreConfigJson.TRANSPORT_UDP else CoreConfigJson.TRANSPORT_TCP,
                 host = if (magicSwitch) magicTurn.trim() else "",
                 port = "",
+                staggerMs = allocStaggerMs,
             ),
             proxy = CoreConfigJson.Proxy(
                 mode = if (tcpMode) CoreConfigJson.PROXY_MODE_TCP else CoreConfigJson.PROXY_MODE_UDP,
@@ -149,17 +171,18 @@ fun ClientConfig.toCoreJson(
                 bond = if (tcpMode && bond) true else null,
             ),
             relay = CoreConfigJson.Relay(
-                links = listOf(callLink),
+                links = listOfNotNull(callLink.takeIf { it.isNotBlank() }),
                 streamsPerCred = streamsPerCred.takeIf { it > 0 }
                     ?: ClientConfig.DEFAULT_STREAMS_PER_CRED,
                 manualCaptcha = manualCaptcha,
                 platform = CoreConfigJson.PLATFORM_MOBILE,
+                accounts = accounts?.map { CoreConfigJson.Account(it.p, it.remixsid, it.ua, it.secChUa) },
+                accountsOnly = true.takeIf { chosen != null && accounts != null },
             ),
             obf = CoreConfigJson.Obf(
                 profile = if (obfOn) srv.obfProfile else ObfProfile.NONE,
                 key = if (obfOn) srv.obfKey else "",
-                // Без профиля ядро отвергает ненулевой пейсинг.
-                timingMs = if (obfOn) srv.obfTimingMs else 0,
+                timingMs = if (ObfProfile.usesTiming(srv.obfProfile)) srv.obfTimingMs else 0,
             ),
             dns = CoreConfigJson.Dns(mode = dnsMode, servers = dnsServers),
             log = CoreConfigJson.Log(debug = debugMode),

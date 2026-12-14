@@ -17,6 +17,7 @@ import com.freeturn.app.R
 import com.freeturn.app.data.AppPreferences
 import com.freeturn.app.data.CoreCommand
 import com.freeturn.app.data.config.ClientConfig
+import com.freeturn.app.data.config.ObfProfile
 import com.freeturn.app.data.config.Provider
 import com.freeturn.app.data.config.SfuPreset
 import com.freeturn.app.data.config.coreDnsServers
@@ -29,6 +30,7 @@ import com.freeturn.app.domain.proxy.ProxyStore
 import com.freeturn.app.domain.proxy.SocketProtector
 import com.freeturn.app.domain.proxy.Socks5Server
 import com.freeturn.app.domain.proxy.TunHandle
+import com.freeturn.app.domain.server.relayCall
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -193,12 +195,12 @@ class ProxyService : VpnService() {
     private suspend fun startSession(session: Long, fresh: Boolean) {
         // Один снимок профиля: раздельные чтения смешали бы peer одного сервера с obf другого.
         val server = prefs.activeServerFlow.first()
-        // Пустое поле - ссылка сервера: на ней же сидит мост, поставленный по SSH.
-        val sfuLink = prefs.sfuLinkFlow.first().trim().ifEmpty { server?.client?.callLink?.trim().orEmpty() }
-        val cfg = (server?.client ?: ClientConfig()).let {
-            if (prefs.sfuEnabledFlow.first() && sfuLink.isNotEmpty()) it.copy(provider = Provider.SFU, callLink = sfuLink) else it
-        }
         val opts = server?.opts ?: ServerOpts()
+        val byLink = prefs.relayByLinkFlow.first()
+        // TURN и SFU - реле одного звонка: ссылка из экспериментальных или звонок моста.
+        val cfg = (server?.client ?: ClientConfig()).let {
+            if (it.provider == Provider.DIRECT) it else it.copy(callLink = server?.relayCall(byLink).orEmpty())
+        }
         if (!isCurrent(session)) return
         // Лог рестарта не чистим: строка "Процесс запущен" от App - единственный след того,
         // что процесс убивали, и после clearScreen от неё ничего бы не осталось.
@@ -206,8 +208,16 @@ class ProxyService : VpnService() {
         val startReason = if (fresh) "команда START" else "возврат сервиса"
         log.add("Сессия $session: запуск ($startReason), pid=${android.os.Process.myPid()}")
 
-        if (cfg.serverAddress.isBlank() || (cfg.provider == Provider.RELAY && cfg.callLink.isBlank())) {
+        if (ObfProfile.unsupported(opts.obfProfile)) {
+            fail(getString(R.string.obf_unsupported))
+            return
+        }
+        if (cfg.serverAddress.isBlank() || (byLink && cfg.provider != Provider.DIRECT && cfg.callLink.isBlank())) {
             fail(getString(R.string.proxy_error_not_configured))
+            return
+        }
+        if (cfg.provider == Provider.SFU && cfg.callLink.isBlank()) {
+            fail(getString(R.string.proxy_error_sfu_room))
             return
         }
 
@@ -325,6 +335,9 @@ class ProxyService : VpnService() {
         carrierDns = if (cfg.useCarrierDns) network.physicalDnsServers() else null,
         ownClientId = prefs.ownClientId(),
         sfu = SfuPreset.toCore(prefs.sfuPresetFlow.first()),
+        vkAccounts = prefs.vkAccountsFlow.first(),
+        vkAccountId = prefs.vkAccountIdFlow.first(),
+        allocStaggerMs = ClientConfig.ALLOC_STAGGER_MS.takeIf { prefs.allocStaggerFlow.first() },
     )
 
     private fun onNetworkHandover() {

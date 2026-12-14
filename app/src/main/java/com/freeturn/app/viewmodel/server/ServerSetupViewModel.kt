@@ -20,7 +20,6 @@ import com.freeturn.app.domain.proxy.ProxyOrchestrator
 import com.freeturn.app.domain.server.ApplyOptions
 import com.freeturn.app.domain.server.ApplyResult
 import com.freeturn.app.domain.server.ServerSetupRepository
-import com.freeturn.app.domain.server.sfuRoomOf
 import com.freeturn.app.viewmodel.HapticEvent
 import com.freeturn.app.viewmodel.Haptics
 import com.freeturn.app.viewmodel.uiError
@@ -80,6 +79,7 @@ data class SetupConfigDraft(
     val backendTcp: Boolean = false,
     val method: String = ServerMethod.DOCKER,
     val obfProfile: String = ObfProfile.RTPOPUS3,
+    val installedObfProfile: String? = null,
     val listenPort: String = "",
     val callLink: String = ""
 ) {
@@ -187,6 +187,13 @@ class ServerSetupViewModel(
             _uiState.update { it.copy(ssh = it.ssh.copy(rootMode = mode)) }
             repo.probe(baseCfg.copy(rootMode = mode))
                 .onSuccess { probe ->
+                    if (ObfProfile.unsupported(probe.config?.obfProfile)) {
+                        haptics.perform(HapticEvent.ERROR)
+                        _uiState.update {
+                            it.copy(checkingSsh = false, sshError = appContext.getString(R.string.obf_unsupported))
+                        }
+                        return@onSuccess
+                    }
                     fingerprint = repo.lastSeenFingerprint.orEmpty()
                     val ip = s.ssh.ip.trim()
                     val duplicate = prefs.serversSnapshot.first().list
@@ -334,8 +341,7 @@ private fun SetupConfigDraft.toApplyOptions() = ApplyOptions(
     wgPort = wgPort.toIntOrNull() ?: ServerBackend.DEFAULT_WG_PORT,
     wgNet = wgNet.trim(),
     proxyMode = proxyMode,
-    obfProfile = obfProfile,
-    sfuRoom = sfuRoomOf(callLink)
+    obfProfile = obfProfile
 )
 
 /** Черновик по конфигу прошлой установки: подсеть WG менять нельзя, остальное - как было. */
@@ -346,6 +352,7 @@ private fun SetupConfigDraft.from(r: RemoteConfig) = copy(
     connect = r.connect.ifBlank { connect },
     backendTcp = r.mode == ProxyMode.TCP,
     method = r.method.takeIf { it in ServerMethod.VALUES } ?: method,
-    obfProfile = r.obfProfile.takeIf { it in ObfProfile.VALUES } ?: obfProfile,
+    obfProfile = r.obfProfile.ifBlank { obfProfile },
+    installedObfProfile = r.obfProfile.takeIf { it.isNotBlank() },
     listenPort = r.listenPort.takeIf { it > 0 }?.toString() ?: listenPort
 )

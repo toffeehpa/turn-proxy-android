@@ -91,6 +91,7 @@ internal object ServerJson {
             put("backend", p.opts.backend)
             put("wgPort", p.opts.wgPort)
             put("wgNet", p.opts.wgNet)
+            put("sfuRoom", p.opts.sfuRoom)
         })
     }
 
@@ -148,9 +149,7 @@ internal object ServerJson {
             proxyListen = o.optString("proxyListen").ifBlank { "0.0.0.0:56000" },
             proxyConnect = o.optString("proxyConnect").ifBlank { "127.0.0.1:40537" },
             opts = ServerOpts(
-                obfProfile = optsO.optString("obfProfile", ObfProfile.NONE).let {
-                    if (it in ObfProfile.VALUES) it else ObfProfile.NONE
-                },
+                obfProfile = optsO.optString("obfProfile").ifBlank { ObfProfile.NONE },
                 obfKey = optsO.optString("obfKey", ""),
                 obfTimingMs = optsO.optInt("obfTimingMs", 0).coerceIn(0, ObfProfile.TIMING_MAX),
                 proxyMode = optsO.optString("proxyMode", ProxyMode.UDP).let {
@@ -164,7 +163,8 @@ internal object ServerJson {
                     if (it in ServerBackend.VALUES) it else ServerBackend.NEW
                 },
                 wgPort = optsO.optInt("wgPort", ServerBackend.DEFAULT_WG_PORT),
-                wgNet = optsO.optString("wgNet").ifBlank { ServerBackend.DEFAULT_WG_NET }
+                wgNet = optsO.optString("wgNet").ifBlank { ServerBackend.DEFAULT_WG_NET },
+                sfuRoom = optsO.optString("sfuRoom")
             )
         )
     }

@@ -33,16 +33,18 @@ data class ImportUiState(
     val link: FreeturnLink? = null,
     val serverName: String = "",
     val callLink: String = "",
+    val needsCallLink: Boolean = false,
     val duplicateAddress: Boolean = false,
     val duplicateConf: Boolean = false,
     val parseError: Boolean = false,
+    val unsupportedObf: Boolean = false,
     val saving: Boolean = false,
     val saveError: Boolean = false,
     val saved: Boolean = false
 ) {
     val canConfirm: Boolean
         get() = link != null && !saving && !saved &&
-            (link.provider != Provider.RELAY || callLink.isNotBlank())
+            (!needsCallLink || callLink.isNotBlank())
 }
 
 class ImportViewModel(
@@ -65,7 +67,8 @@ class ImportViewModel(
 
     private suspend fun offer(raw: String) {
         if (_uiState.value.saving) return
-        FreeturnLink.parse(raw).mapCatching { it.also(::requireUsable) }.fold(
+        val parsed = FreeturnLink.parse(raw)
+        parsed.mapCatching { it.also(::requireUsable) }.fold(
             onSuccess = { link ->
                 val servers = prefs.serversSnapshot.first().list
                 val normalizedConf = link.wgConf.trim()
@@ -73,6 +76,7 @@ class ImportViewModel(
                     link = link,
                     serverName = link.name.ifBlank { link.peer.substringBefore(':') },
                     callLink = link.callLink.trim(),
+                    needsCallLink = link.provider != Provider.DIRECT && prefs.relayByLinkFlow.first(),
                     duplicateAddress = servers.any {
                         it.client.serverAddress.equals(link.peer, ignoreCase = true)
                     },
@@ -83,7 +87,10 @@ class ImportViewModel(
             },
             onFailure = {
                 haptics.perform(HapticEvent.ERROR)
-                _uiState.value = ImportUiState(parseError = true)
+                _uiState.value = ImportUiState(
+                    parseError = true,
+                    unsupportedObf = ObfProfile.unsupported(parsed.getOrNull()?.obfProfile)
+                )
             }
         )
     }

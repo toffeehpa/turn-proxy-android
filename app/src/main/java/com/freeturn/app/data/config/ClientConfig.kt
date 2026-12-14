@@ -38,6 +38,7 @@ data class ClientConfig(
         // Без реле нет лимитов на аллокацию: второй поток только делит очередь и добавляет handshake.
         const val DIRECT_THREADS = 1
         const val DEFAULT_STREAMS_PER_CRED = 12
+        const val ALLOC_STAGGER_MS = 2000
         // Не настройка, а константа транспорта: WG идёт поверх TURN (STUN-обёртка +
         // UDP + IP), дефолтные 1420 фрагментируются. 1280 - минимум IPv6, живёт везде.
         // Серверная сторона держит то же значение (install.sh, WG_MTU).

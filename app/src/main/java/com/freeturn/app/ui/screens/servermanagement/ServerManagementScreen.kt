@@ -130,6 +130,7 @@ fun ServerManagementScreen(
     val applyBlocked = when {
         isWorking -> stringResource(R.string.apply_blocked_busy)
         !addressesOk -> stringResource(R.string.apply_blocked_address)
+        ObfProfile.unsupported(obfDraft) -> stringResource(R.string.obf_unsupported)
         !keyOkForApply -> stringResource(R.string.apply_blocked_key)
         else -> null
     }
@@ -288,6 +289,7 @@ fun ServerManagementScreen(
                         // Свой WG на сервере живёт только в udp (install.sh отвергнет tcp).
                         tcpBlocked = effClient.wireGuardActive || effServer.ownWg,
                         obfProfile = obfDraft,
+                        savedObfProfile = effServer.obfProfile,
                         onObfProfile = { obfDraft = it },
                         keyDraft = keyDraft,
                         onKeyDraft = { keyDraft = it },

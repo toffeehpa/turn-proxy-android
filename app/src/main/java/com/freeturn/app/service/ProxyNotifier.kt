@@ -100,7 +100,7 @@ class ProxyNotifier(private val service: Service) {
             else -> service.getString(R.string.notif_proxy_connecting)
         }
         // direct - всегда один поток: счётчик там ничего не сообщает.
-        val streams = streamsText(status)?.takeIf { connected && provider != Provider.DIRECT }
+        val streams = streamsText(status)?.takeIf { connected && provider != Provider.DIRECT && provider != Provider.SFU }
         val details = listOfNotNull(providerText(provider), streams)
             .joinToString(" · ")
             .ifEmpty { service.getString(R.string.notif_proxy_title) }
@@ -117,7 +117,7 @@ class ProxyNotifier(private val service: Service) {
     private fun providerText(provider: String?): String? = when (provider) {
         Provider.RELAY -> service.getString(R.string.provider_relay)
         Provider.DIRECT -> service.getString(R.string.provider_direct)
-        Provider.SFU -> "SFU"
+        Provider.SFU -> service.getString(R.string.provider_sfu)
         else -> null
     }
 

@@ -86,8 +86,8 @@ class ProxyWidgetProvider : AppWidgetProvider(), KoinComponent {
             // Потоки в подзаголовке рядом с сервером: "Amsterdam · 3/12" (формат главного экрана).
             val counts = when {
                 !running -> null
-                status.total > 0 -> "${status.active}/${status.total}"
-                else -> status.active.toString()
+                status.total > 1 -> "${status.active}/${status.total}"
+                else -> null
             }
             val subtitle = listOfNotNull(
                 serverName ?: context.getString(R.string.widget_server_none),
