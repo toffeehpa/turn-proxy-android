@@ -57,7 +57,14 @@ object ObfProfile {
     const val RTPOPUS = "rtpopus"
     const val RTPOPUS2 = "rtpopus2"
     const val RTPOPUS3 = "rtpopus3"
-    val VALUES = listOf(NONE, RTPOPUS, RTPOPUS2, RTPOPUS3)
+    const val RTPVP8 = "rtpvp8"
+    const val RTPH264 = "rtph264"
+    val VALUES = listOf(NONE, RTPOPUS, RTPOPUS2, RTPOPUS3, RTPVP8, RTPH264)
+
+    fun usesTiming(profile: String): Boolean =
+        profile == RTPOPUS || profile == RTPOPUS2 || profile == RTPOPUS3
+
+    fun unsupported(profile: String?): Boolean = !profile.isNullOrBlank() && profile !in VALUES
 
     // Пейсинг (-obf-timing), мс. 20 = ptime Opus, эталон для мимикрии; выше 60 поток
     // уже не похож на живой звонок и упирается в потолок ~1 пакет на интервал.

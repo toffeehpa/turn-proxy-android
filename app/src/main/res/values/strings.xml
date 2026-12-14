@@ -127,6 +127,7 @@
     <string name="setup_backend_protocol_desc">UDP - WireGuard/AmneziaWG, TCP - Xray</string>
     <string name="setup_listen_port_desc">Внешний UDP-порт сервера, случайный из диапазона 56000–56999</string>
     <string name="setup_obf_hint_rtpopus">Трафик маскируется под голосовой звонок. Ключ сгенерируется и подставится автоматически.</string>
+    <string name="setup_obf_hint_video">Трафик маскируется под видеозвонок. Ключ сгенерируется и подставится автоматически.</string>
     <string name="setup_obf_hint_none">Без маскировки трафика. Можно включить позже в настройках сервера.</string>
     <string name="setup_call_link_hint">Можно заполнить позже в настройках подключения</string>
     <string name="setup_task_persist">Сохранение конфигурации</string>
@@ -219,6 +220,10 @@
     <string name="obf_timing_off">Пейсинг: выкл</string>
     <string name="obf_timing_format">Пейсинг: %1$d мс</string>
     <string name="obf_timing_hint">Пауза между пакетами на обеих сторонах. 20 мс - как у голосового звонка; чем больше, тем ниже потолок скорости.</string>
+    <string name="obf_rtpvp8">rtpvp8 (экспериментально)</string>
+    <string name="obf_rtph264">rtph264 (экспериментально)</string>
+    <string name="obf_unsupported">Профиль обфускации не поддерживается. Обновите приложение.</string>
+    <string name="obf_new_links">После смены профиля выдайте новые ссылки.</string>
     <string name="obf_none">Выкл</string>
     <string name="obf_rtpopus" translatable="false">rtpopus</string>
     <string name="obf_rtpopus2" translatable="false">rtpopus2</string>

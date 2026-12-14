@@ -38,6 +38,16 @@ class ServerCommandTest {
     }
 
     @Test
+    fun `apply sends video profile and key`() {
+        for (profile in listOf(ObfProfile.RTPVP8, ObfProfile.RTPH264)) {
+            val opts = ServerOpts(obfProfile = profile, obfKey = "ab".repeat(32))
+            val argv = Server(name = "s", opts = opts).applyOptions().toArgv()
+            assertTrue("--obf-profile=$profile" in argv)
+            assertTrue("--obf-key=${opts.obfKey}" in argv)
+        }
+    }
+
+    @Test
     fun `apply external tcp sends connect and full kcp`() {
         val argv = ApplyOptions(
             method = ServerMethod.DOCKER,

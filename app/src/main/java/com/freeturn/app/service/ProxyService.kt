@@ -17,6 +17,7 @@ import com.freeturn.app.R
 import com.freeturn.app.data.AppPreferences
 import com.freeturn.app.data.CoreCommand
 import com.freeturn.app.data.config.ClientConfig
+import com.freeturn.app.data.config.ObfProfile
 import com.freeturn.app.data.config.Provider
 import com.freeturn.app.data.config.SfuPreset
 import com.freeturn.app.data.config.coreDnsServers
@@ -207,6 +208,10 @@ class ProxyService : VpnService() {
         val startReason = if (fresh) "команда START" else "возврат сервиса"
         log.add("Сессия $session: запуск ($startReason), pid=${android.os.Process.myPid()}")
 
+        if (ObfProfile.unsupported(opts.obfProfile)) {
+            fail(getString(R.string.obf_unsupported))
+            return
+        }
         if (cfg.serverAddress.isBlank() || (byLink && cfg.provider != Provider.DIRECT && cfg.callLink.isBlank())) {
             fail(getString(R.string.proxy_error_not_configured))
             return

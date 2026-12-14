@@ -96,5 +96,7 @@ fun obfProfileLabel(value: String): String = when (value) {
     ObfProfile.RTPOPUS -> stringResource(R.string.obf_rtpopus)
     ObfProfile.RTPOPUS2 -> stringResource(R.string.obf_rtpopus2)
     ObfProfile.RTPOPUS3 -> stringResource(R.string.obf_rtpopus3)
+    ObfProfile.RTPVP8 -> stringResource(R.string.obf_rtpvp8)
+    ObfProfile.RTPH264 -> stringResource(R.string.obf_rtph264)
     else -> value
 }

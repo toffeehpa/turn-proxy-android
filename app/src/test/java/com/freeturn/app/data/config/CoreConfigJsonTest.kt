@@ -208,6 +208,19 @@ class CoreConfigJsonTest {
     }
 
     @Test
+    fun videoKeepsProfileAcrossProvidersWithoutOpusTiming() {
+        for (profile in listOf(ObfProfile.RTPVP8, ObfProfile.RTPH264)) {
+            val opts = ServerOpts(obfProfile = profile, obfKey = "a".repeat(64), obfTimingMs = 20)
+            for (provider in listOf(Provider.DIRECT, Provider.RELAY, Provider.SFU)) {
+                val obf = parse(base.copy(provider = provider), opts)["obf"]!!.jsonObject
+                assertEquals(profile, obf["profile"]!!.jsonPrimitive.content)
+                assertEquals(opts.obfKey, obf["key"]!!.jsonPrimitive.content)
+                assertEquals(0, obf["timingMs"]!!.jsonPrimitive.content.toInt())
+            }
+        }
+    }
+
+    @Test
     fun magicTurnOnlyWithSwitch() {
         val off = parse(base.copy(magicTurn = "turn.example:3478"))["turn"]!!.jsonObject
         assertEquals("", off["host"]!!.jsonPrimitive.content)

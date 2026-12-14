@@ -122,6 +122,7 @@
     <string name="setup_backend_protocol_desc">UDP - WireGuard/AmneziaWG, TCP - Xray</string>
     <string name="setup_listen_port_desc">External UDP port of the server, random from 56000–56999</string>
     <string name="setup_obf_hint_rtpopus">Traffic is disguised as a voice call. The key will be generated and filled in automatically.</string>
+    <string name="setup_obf_hint_video">Traffic is disguised as a video call. The key will be generated and filled in automatically.</string>
     <string name="setup_obf_hint_none">No traffic disguise. You can enable it later in the server settings.</string>
     <string name="setup_call_link_hint">You can fill this in later in the connection settings</string>
     <string name="setup_task_persist">Saving configuration</string>
@@ -205,6 +206,10 @@
     <string name="obf_timing_off">Pacing: off</string>
     <string name="obf_timing_format">Pacing: %1$d ms</string>
     <string name="obf_timing_hint">Pause between packets on both sides. 20 ms matches a voice call; the higher it is, the lower the speed ceiling.</string>
+    <string name="obf_rtpvp8">rtpvp8 (experimental)</string>
+    <string name="obf_rtph264">rtph264 (experimental)</string>
+    <string name="obf_unsupported">Unsupported obfuscation profile. Update the app.</string>
+    <string name="obf_new_links">Share new links after changing the profile.</string>
     <string name="obf_none">Off</string>
     <string name="provider_locked">Stop the connection to change the method or link</string>
     <string name="obf_key_empty_hint">Empty - the key will be generated on apply</string>

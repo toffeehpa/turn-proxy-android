@@ -149,9 +149,7 @@ internal object ServerJson {
             proxyListen = o.optString("proxyListen").ifBlank { "0.0.0.0:56000" },
             proxyConnect = o.optString("proxyConnect").ifBlank { "127.0.0.1:40537" },
             opts = ServerOpts(
-                obfProfile = optsO.optString("obfProfile", ObfProfile.NONE).let {
-                    if (it in ObfProfile.VALUES) it else ObfProfile.NONE
-                },
+                obfProfile = optsO.optString("obfProfile").ifBlank { ObfProfile.NONE },
                 obfKey = optsO.optString("obfKey", ""),
                 obfTimingMs = optsO.optInt("obfTimingMs", 0).coerceIn(0, ObfProfile.TIMING_MAX),
                 proxyMode = optsO.optString("proxyMode", ProxyMode.UDP).let {

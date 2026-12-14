@@ -41,6 +41,7 @@ internal fun ServerSyncCard(
     onTcp: (Boolean) -> Unit,
     tcpBlocked: Boolean,
     obfProfile: String,
+    savedObfProfile: String,
     onObfProfile: (String) -> Unit,
     keyDraft: String,
     onKeyDraft: (String) -> Unit,
@@ -72,9 +73,20 @@ internal fun ServerSyncCard(
                 selected = obfProfile,
                 onSelect = onObfProfile
             )
+            if (obfProfile != savedObfProfile) {
+                Text(
+                    stringResource(R.string.obf_new_links),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         SettingsRowDivider()
-        if (obfProfile != ObfProfile.NONE) {
+        if (ObfProfile.unsupported(obfProfile)) {
+            SettingsFieldSlot {
+                Text(stringResource(R.string.obf_unsupported), color = MaterialTheme.colorScheme.error)
+            }
+        } else if (obfProfile != ObfProfile.NONE) {
             SettingsFieldSlot {
                 OutlinedTextField(
                     value = if (privacyMode) savedObfKey.redact(true) else keyDraft,
@@ -114,24 +126,26 @@ internal fun ServerSyncCard(
                     }
                 }
             }
-            SettingsRowDivider()
-            SettingsFieldSlot {
-                SettingsSliderRow(
-                    valueLabel = if (timingMs == ObfProfile.TIMING_OFF) {
-                        stringResource(R.string.obf_timing_off)
-                    } else {
-                        stringResource(R.string.obf_timing_format, timingMs)
-                    },
-                    hint = stringResource(R.string.obf_timing_hint),
-                    value = timingMs.toFloat(),
-                    valueRange = 0f..ObfProfile.TIMING_MAX.toFloat(),
-                    // Шаг 5 мс: разницу в 1 мс на глаз не отличить, а слайдер дёрганый.
-                    onValueChange = { v ->
-                        val step = ObfProfile.TIMING_STEP
-                        onTimingMs((v / step).roundToInt() * step)
-                    },
-                    onTick = onTick
-                )
+            if (ObfProfile.usesTiming(obfProfile)) {
+                SettingsRowDivider()
+                SettingsFieldSlot {
+                    SettingsSliderRow(
+                        valueLabel = if (timingMs == ObfProfile.TIMING_OFF) {
+                            stringResource(R.string.obf_timing_off)
+                        } else {
+                            stringResource(R.string.obf_timing_format, timingMs)
+                        },
+                        hint = stringResource(R.string.obf_timing_hint),
+                        value = timingMs.toFloat(),
+                        valueRange = 0f..ObfProfile.TIMING_MAX.toFloat(),
+                        // Шаг 5 мс: разницу в 1 мс на глаз не отличить, а слайдер дёрганый.
+                        onValueChange = { v ->
+                            val step = ObfProfile.TIMING_STEP
+                            onTimingMs((v / step).roundToInt() * step)
+                        },
+                        onTick = onTick
+                    )
+                }
             }
         } else {
             // obfProfile == NONE - подсказка выбрать профиль.

@@ -70,7 +70,9 @@ fun ImportSheet(
         AlertDialog(
             onDismissRequest = viewModel::dismiss,
             title = { Text(stringResource(R.string.import_error_title)) },
-            text = { Text(stringResource(R.string.import_error_desc)) },
+            text = {
+                Text(stringResource(if (state.unsupportedObf) R.string.obf_unsupported else R.string.import_error_desc))
+            },
             confirmButton = {
                 TextButton(shapes = ButtonDefaults.shapes(), onClick = viewModel::dismiss) {
                     Text(stringResource(R.string.import_error_ok))

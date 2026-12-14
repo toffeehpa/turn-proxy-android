@@ -9,11 +9,11 @@ import com.freeturn.app.data.config.ProxyMode
  * поэтому datastore/ исключён из системного бэкапа.
  */
 data class ServerOpts(
-    /** Wire-профиль обфускации: none | rtpopus | rtpopus2 | rtpopus3 (-obf-profile). */
+    /** Wire-профиль обфускации: none | rtpopus | rtpopus2 | rtpopus3 | rtpvp8 | rtph264 (-obf-profile). */
     val obfProfile: String = ObfProfile.NONE,
     /** 64-hex obf-ключ (-obf-key). Должен совпадать на клиенте и сервере. */
     val obfKey: String = "",
-    /** Межпакетная задержка мимикрии клиента (-obf-timing), мс; 0 - выкл. Требует профиля. */
+    /** Межпакетная задержка клиента для RTP/opus (-obf-timing), мс; 0 - выкл. Требует профиля. */
     val obfTimingMs: Int = 0,
     /** Режим проброса (-mode). Сервер отвергает сессию с другим режимом. */
     val proxyMode: String = ProxyMode.UDP,

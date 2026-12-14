@@ -33,7 +33,7 @@ object ShareLinkBuilder {
             kcp = server.opts.kcp.takeIf { tcpMode && it != KcpProfile.DEFAULT },
             obfProfile = if (ObfProfile.isValidKey(obfKey)) obfProfile else "",
             obfKey = if (ObfProfile.isValidKey(obfKey)) obfKey else "",
-            obfTimingMs = server.opts.obfTimingMs,
+            obfTimingMs = if (ObfProfile.usesTiming(obfProfile)) server.opts.obfTimingMs else 0,
             n = server.client.threads,
             streamsPerCred = server.client.streamsPerCred,
             clientId = clientId.trim(),
