@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.2.0](https://github.com/toffeehpa/turn-proxy-android/compare/v5.1.1...v5.2.0) (2026-12-14)
+
+
+### Features
+
+* **proxy:** Relay без ссылки через звонок гостя VK Teams ([6166909](https://github.com/toffeehpa/turn-proxy-android/commit/61669096c3dba15ae8fe8ac0e5c166b3f34a4f1a))
+* **proxy:** SFU через звонок моста ([4330f07](https://github.com/toffeehpa/turn-proxy-android/commit/4330f07cd50dcfbdddf2df0b979c315d58c9ab6b))
+* **proxy:** аккаунты VK для Relay, канал SFU в настройках подключения ([9f2d516](https://github.com/toffeehpa/turn-proxy-android/commit/9f2d516d88665d3708f0e74f9eee04f9e7dd9bd0))
+* **server:** профили обфускации rtpvp8 и rtph264 ([1d456dd](https://github.com/toffeehpa/turn-proxy-android/commit/1d456dd5349cceb38369ecb6cdefa537967de221))
+* **settings:** разнесённый старт потоков в экспериментальных ([36ccb6c](https://github.com/toffeehpa/turn-proxy-android/commit/36ccb6c38059f6ebd2403c62f24377b233ce4185))
+
+
+### Fixes
+
+* bump aar ([3ad4140](https://github.com/toffeehpa/turn-proxy-android/commit/3ad4140319ea1fd41644fb8c0181ffafb1a02ce5))
+
 ## [5.1.1](https://github.com/toffeehpa/turn-proxy-android/compare/v5.1.0...v5.1.1) (2026-11-16)
 
 
